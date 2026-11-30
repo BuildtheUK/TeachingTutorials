@@ -6,7 +6,7 @@
 
     <groupId>org.btuk</groupId>
     <artifactId>TeachingTutorials</artifactId>
-    <version>1.14.6</version>
+    <version>1.14.7</version>
     <packaging>jar</packaging>
 
     <name>TeachingTutorials</name>
