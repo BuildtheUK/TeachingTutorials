@@ -20,3 +20,4 @@ Native to Minecraft version 1.18.2, confirmed to work up to 26.3
 - LuckPerms
 - VoidGen
 - WorldGuard
+- Multiverse Core
