@@ -182,11 +182,11 @@ public class User
         switch (currentMode)
         {
             case Idle:
-                plugin.getLogger().log(Level.INFO, ChatColor.LIGHT_PURPLE +"Player "+player.getName() +" is leaving but was idle");
-                break; //Assume the system is keeping an accurate account of the player's status
-            case Doing_Tutorial:
-            case Creating_New_Location:
-                plugin.getLogger().log(Level.INFO, ChatColor.LIGHT_PURPLE +"Player "+player.getName() +" is leaving and was doing a tutorial or creating location. Saving and removing listeners...");
+                if (plugin.getConfig().getBoolean("Tutorial_Server"))
+                    plugin.getLogger().log(Level.INFO, ChatColor.LIGHT_PURPLE +"Player "+player.getName() +" is leaving but was idle");
+                break;
+            case Doing_Tutorial, Creating_New_Location:
+                plugin.getLogger().log(Level.INFO, ChatColor.LIGHT_PURPLE +"Player "+player.getName() +" is leaving and was doing a tutorial or creating a location. Saving and removing listeners...");
 
                 //Searches through the current tutorial playthroughs for any playthroughs belonging to the user leaving
                 ArrayList<TutorialPlaythrough> playthroughs = plugin.activePlaythroughs;
