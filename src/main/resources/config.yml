@@ -6,7 +6,7 @@ MySQL_Database_Information:
   username: newuser1
   password: xxxx
 
-# Enable
+# Enable. Change to true once you have set all of the necessary configs here, including the database connection
 Enabled: false
 
 # Whether you are running tutorials on its own server

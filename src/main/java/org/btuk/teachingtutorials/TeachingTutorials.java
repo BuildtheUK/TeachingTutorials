@@ -895,7 +895,8 @@ public class TeachingTutorials extends JavaPlugin
     public void onDisable()
     {
         // Plugin shutdown logic
-        dbConnection.disconnect();
+        if (dbConnection != null)
+            dbConnection.disconnect();
     }
 
     /**
