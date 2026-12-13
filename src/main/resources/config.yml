@@ -39,7 +39,7 @@ Compulsory_Tutorial:
   # Specifies the rank to remove from the player in a manual promotion
   RankOld: default
 
-  # Use if 'track' or 'manualpromote' is selected
+  # Use if 'track' or 'manualpromote' are selected
   #
   # Specifies the rank to give to a player in a manual promote or a track promotion.
   # In a track promotion, the tutorials plugin will promote a player through the track up to this rank.
