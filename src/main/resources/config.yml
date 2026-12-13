@@ -29,34 +29,27 @@ Compulsory_Tutorial:
   # Specifies the type of promotion that occurs on completion of the compulsory tutorial
   # Can be one of 4 options:
   # 'none' - No promotion occurs
-  # 'track' - User is promoted along an LP track
+  # 'track' - User is promoted along an LP track up to the 'RankNew' rank
   # 'manualpromote' - User is stripped of one rank and given another
   # 'rank' - User is given a rank (Added to an LP group)
   Promotion_Type: track
 
-  # Used if 'track' or 'manualpromote' are selected
+  # Use if 'manualpromote' is selected
   #
-  # Specifies the rank to remove from the player in a manual promote or a track promotion.
-  # In a track promotion it is less applicable, and if in doubt can be set to the rank below that of the new rank
+  # Specifies the rank to remove from the player in a manual promotion
   RankOld: default
 
-  # Used if 'track' or 'manualpromote' are selected
+  # Use if 'track' or 'manualpromote' are selected
   #
   # Specifies the rank to give to a player in a manual promote or a track promotion.
   # In a track promotion, the tutorials plugin will promote a player through the track up to this rank.
   # If a player is already of this rank or higher, then it won't promote them further.
   RankNew: applicant
 
-  # Used if 'track' is selected
+  # Use if 'track' is selected
   #
-  # Specifies the name of the track to promote a player through
+  # Specifies the name of the track to promote a player along
   Track: builder
-
-  # Used if 'track' is selected
-  #
-  # Outlines the order of ranks in the track.
-  # It is very important that this is kept up to date as it gives the plugin vital information about the nature of ranks in the track.
-  TrackOutline: default,applicant,apprentice,jrbuilder,builder,architect,reviewer
 
 # Specifies what type of TP is to occur on lesson/new-location completion
 #

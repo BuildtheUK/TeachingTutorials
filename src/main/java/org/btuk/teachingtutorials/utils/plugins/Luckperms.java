@@ -1,6 +1,7 @@
 package org.btuk.teachingtutorials.utils.plugins;
 
 import net.luckperms.api.LuckPerms;
+import net.luckperms.api.context.ContextSet;
 import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.track.Track;
@@ -20,8 +21,7 @@ public class Luckperms
         if (provider !=null)
         {
             LuckPerms api = provider.getProvider();
-            Track track = api.getTrackManager().getTrack(szTrack);
-            return track;
+            return api.getTrackManager().getTrack(szTrack);
         }
         else
             return null;
@@ -33,8 +33,7 @@ public class Luckperms
         if (provider !=null)
         {
             LuckPerms api = provider.getProvider();
-            Group group = api.getGroupManager().getGroup(szGroup);
-            return group;
+            return api.getGroupManager().getGroup(szGroup);
         }
         else
             return null;
@@ -51,10 +50,19 @@ public class Luckperms
         if (provider !=null)
         {
             LuckPerms api = provider.getProvider();
-            User lpUser = api.getUserManager().getUser(uuid);
-            return lpUser;
+            return api.getUserManager().getUser(uuid);
         }
         else
             return null;
+    }
+
+    public static void saveUser(User user)
+    {
+        RegisteredServiceProvider<LuckPerms> provider = Bukkit.getServicesManager().getRegistration(LuckPerms.class);
+        if (provider !=null)
+        {
+            LuckPerms api = provider.getProvider();
+            api.getUserManager().saveUser(user);
+        }
     }
 }
