@@ -895,7 +895,8 @@ public class TeachingTutorials extends JavaPlugin
     public void onDisable()
     {
         // Plugin shutdown logic
-        dbConnection.disconnect();
+        if (dbConnection != null)
+            dbConnection.disconnect();
     }
 
     /**
@@ -950,14 +951,13 @@ public class TeachingTutorials extends JavaPlugin
             String[] statements = sql.split(";");
 
             //Goes through each statement and executes it
+            getLogger().log(Level.FINE, ChatColor.AQUA +"Beginning initial creation of DB schema.");
             for (int i = 0 ; i < statements.length - 1 ; i++)
             {
                 SQL = dbConnection.getConnection().createStatement();
-                getLogger().log(Level.FINE, ChatColor.AQUA +"SQL - DB Creation, Statement "+i +" \n" + statements[i]);
 
                 //Executes the update and returns how many rows were changed
                 SQL.executeUpdate(statements[i]);
-                getLogger().log(Level.INFO,ChatColor.AQUA +"Executed command\n");
             }
         }
         catch (IOException e)
