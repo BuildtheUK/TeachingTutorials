@@ -5,7 +5,7 @@ import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.btuk.teachingtutorials.guis.MainMenu;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.newtutorial.TutorialCreationSession;

@@ -6,7 +6,7 @@
 
     <groupId>org.btuk</groupId>
     <artifactId>TeachingTutorials</artifactId>
-    <version>1.14.7</version>
+    <version>1.14.8</version>
     <packaging>jar</packaging>
 
     <name>TeachingTutorials</name>
@@ -175,8 +175,8 @@
         </dependency>
         <dependency>
             <groupId>com.github.BuildtheUK</groupId>
-            <artifactId>BTEUKLib</artifactId>
-            <version>a26512cb12</version>
+            <artifactId>BTUKLib</artifactId>
+            <version>ecc8e8d89b</version>
         </dependency>
         <dependency>
             <groupId>org.mvplugins.multiverse.core</groupId>

@@ -8,7 +8,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.User;

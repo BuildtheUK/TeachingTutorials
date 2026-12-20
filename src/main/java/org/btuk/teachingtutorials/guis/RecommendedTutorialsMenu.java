@@ -1,6 +1,6 @@
 package org.btuk.teachingtutorials.guis;
 
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;

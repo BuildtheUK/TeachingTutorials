@@ -9,7 +9,7 @@ import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.newlocation.NewLocation;
 import org.btuk.teachingtutorials.tutorialobjects.LessonObject;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.Lesson;
 
 import java.sql.ResultSet;
