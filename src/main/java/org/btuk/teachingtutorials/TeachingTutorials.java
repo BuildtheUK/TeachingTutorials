@@ -32,6 +32,7 @@ import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
 import org.btuk.teachingtutorials.listeners.GlobalPlayerCommandProcess;
 import org.btuk.teachingtutorials.utils.plugins.WorldEditImplementation;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -47,7 +48,7 @@ import java.util.logging.Level;
 public class TeachingTutorials extends JavaPlugin
 {
     /** A reference to the config of the main instance plugin */
-    private static FileConfiguration config;
+    private PluginConfig mainConfig;
 
     /** A connection to the database */
     private DBConnection dbConnection;
@@ -94,11 +95,10 @@ public class TeachingTutorials extends JavaPlugin
     @Override
     public void onEnable()
     {
-        //Set the static instance of the config to the config of this instance
-        TeachingTutorials.config = this.getConfig();
-        saveDefaultConfig();
+        //Initialise the config - including updating and migration of the config file based on the file in Resources
+        mainConfig = new PluginConfig(this, "config.yml");
 
-        if (!config.getBoolean("Enabled"))
+        if (!mainConfig.get("Enabled", Boolean.class))
         {
             getLogger().warning("Teaching Tutorials is disabled, enable in config");
             this.setEnabled(false);
@@ -110,7 +110,7 @@ public class TeachingTutorials extends JavaPlugin
         //-------------------------------------------------------------------------
         //Initiate the DB connection object and attempt set up from config and connect
         dbConnection = new DBConnection();
-        dbConnection.mysqlSetup(this.getConfig());
+        dbConnection.mysqlSetup(mainConfig);
 
         //Test whether database connected
         if (dbConnection.connect())
@@ -226,7 +226,7 @@ public class TeachingTutorials extends JavaPlugin
         PlayerUtils.protectedItems.add(menu);
 
         //Gets the slot index where the menu should be placed
-        iLearningMenuSlot = config.getInt("Learning_Menu_Slot", 0);
+        iLearningMenuSlot = this.mainConfig.get("Learning_Menu_Slot", Integer.class);
 
         if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
         {
@@ -259,7 +259,7 @@ public class TeachingTutorials extends JavaPlugin
                         }
                     }
                 }
-            }, 0L, config.getLong("Menu_Icon_Refresh_Period"));
+            }, 0L, this.mainConfig.get("Menu_Icon_Refresh_Period", Integer.class));
         }
 
         //-----------------------------------------------
@@ -325,7 +325,7 @@ public class TeachingTutorials extends JavaPlugin
                         //Do nothing, they may still be in server transport
                 }
             }
-        }, 0L, config.getLong("Events_Check_Period"));
+        }, 0L, this.mainConfig.get("Events_Check_Period", Integer.class));
 
 
         //----------------------------------------
@@ -346,7 +346,7 @@ public class TeachingTutorials extends JavaPlugin
                 //Calls for the blocks to be displayed. This will only action if the group is not stale.
                 virtualBlockGroup.displayBlocks();
             }
-        }, 0, config.getLong("Virtual_Block_Refresh"));
+        }, 0, this.mainConfig.get("Virtual_Block_Refresh", Integer.class));
 
 
         //-----------------------------------------
@@ -432,7 +432,7 @@ public class TeachingTutorials extends JavaPlugin
                     }
                 }
             });
-        }, 1, config.getLong("World_Reset_Period"));
+        }, 1, this.mainConfig.get("World_Reset_Period", Integer.class));
 
         //---------------------------------------
         //---------------Listeners---------------
@@ -721,7 +721,7 @@ public class TeachingTutorials extends JavaPlugin
     /**
      * Adds a given tutorial to the DB
      * @param tutorial A tutorial, with all of the relevant information loaded
-     * @return Whether it was successully added to the tutorials table of the database
+     * @return Whether it was successfully added to the tutorials table of the database
      */
     public boolean addNewTutorialToDB(Tutorial tutorial)
     {
@@ -1021,5 +1021,10 @@ public class TeachingTutorials extends JavaPlugin
             sb = new StringBuilder();
         }
         return sb.toString();
+    }
+
+    @Override @Deprecated(since = "1.14.8")
+    public @NotNull FileConfiguration getConfig() throws IllegalCallerException {
+        throw new IllegalCallerException("You should use the custom config mechanism");
     }
 }
