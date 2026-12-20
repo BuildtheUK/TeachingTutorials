@@ -1,9 +1,11 @@
 package org.btuk.teachingtutorials;
 
 import lombok.Getter;
-import net.bteuk.minecraft.gui.*;
-import net.bteuk.minecraft.misc.PlayerUtils;
 import net.bteuk.teachingtutorials.services.PromotionService;
+import org.btuk.minecraft.config.PluginConfig;
+import org.btuk.minecraft.gui.GuiListener;
+import org.btuk.minecraft.gui.GuiManager;
+import org.btuk.minecraft.misc.PlayerUtils;
 import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
 import org.btuk.teachingtutorials.utils.*;
