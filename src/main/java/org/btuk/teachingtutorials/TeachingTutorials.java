@@ -27,13 +27,10 @@ import org.btuk.teachingtutorials.commands.PlayersPlayingTutorialsCompleter;
 import org.btuk.teachingtutorials.guis.Event;
 import org.btuk.teachingtutorials.guis.MainMenu;
 import org.btuk.teachingtutorials.services.TutorialsPromotionService;
-import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.FundamentalTaskType;
 import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
 import org.btuk.teachingtutorials.listeners.GlobalPlayerCommandProcess;
-import org.btuk.teachingtutorials.tutorialplaythrough.*;
-import org.btuk.teachingtutorials.utils.*;
 import org.btuk.teachingtutorials.utils.plugins.WorldEditImplementation;
 
 import java.io.BufferedReader;
@@ -1025,12 +1022,4 @@ public class TeachingTutorials extends JavaPlugin
         }
         return sb.toString();
     }
-}
-
-/**
- * A type of tutorial object
- */
-enum TutorialObject
-{
-    Stage, Step, Group, Task
 }
