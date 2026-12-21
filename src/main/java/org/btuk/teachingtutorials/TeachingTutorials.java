@@ -2,6 +2,7 @@ package org.btuk.teachingtutorials;
 
 import lombok.Getter;
 import net.bteuk.teachingtutorials.services.PromotionService;
+import org.btuk.minecraft.config.FieldMigration;
 import org.btuk.minecraft.config.PluginConfig;
 import org.btuk.minecraft.gui.GuiListener;
 import org.btuk.minecraft.gui.GuiManager;
@@ -97,7 +98,7 @@ public class TeachingTutorials extends JavaPlugin
     public void onEnable()
     {
         //Initialise the config - including updating and migration of the config file based on the file in Resources
-        mainConfig = new PluginConfig(this, "config.yml");
+        mainConfig = new PluginConfig(this, mainConfigFieldMigrations(), "config.yml");
 
         if (!mainConfig.get("Enabled", Boolean.class))
         {
@@ -1027,5 +1028,15 @@ public class TeachingTutorials extends JavaPlugin
     @Override @Deprecated(since = "1.14.8")
     public @NotNull FileConfiguration getConfig() throws IllegalCallerException {
         throw new IllegalCallerException("You should use the custom config mechanism");
+    }
+
+    /**
+     * Append any config field name changes here
+     * @return A list of FieldMigration objects
+     */
+    private List<FieldMigration> mainConfigFieldMigrations() {
+        ArrayList<FieldMigration> list = new ArrayList<>(0);
+        //list.add(new FieldMigration(new ConfigVersion(1,14,10), "Test_Field", "Test_Field_2"));
+        return list;
     }
 }

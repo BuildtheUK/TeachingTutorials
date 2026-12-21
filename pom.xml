@@ -184,7 +184,7 @@
         <dependency>
             <groupId>com.github.BuildtheUK</groupId>
             <artifactId>BTUKLib</artifactId>
-            <version>7188758792</version>
+            <version>2f512969de</version>
         </dependency>
         <dependency>
             <groupId>org.mvplugins.multiverse.core</groupId>
