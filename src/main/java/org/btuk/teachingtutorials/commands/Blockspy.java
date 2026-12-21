@@ -46,7 +46,7 @@ public class Blockspy implements CommandExecutor
         //Ensure the player has permissions to spy
         if (!player.hasPermission("teachingtutorials.canspy"))
         {
-            player.sendMessage(Display.errorText(plugin.getConfig().getString("SpyPermissionsErrorMessage")));
+            player.sendMessage(Display.errorText(plugin.getMainConfig().get("SpyPermissionsErrorMessage", String.class)));
         }
         else
         {

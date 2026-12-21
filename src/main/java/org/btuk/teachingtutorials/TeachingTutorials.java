@@ -48,6 +48,7 @@ import java.util.logging.Level;
 public class TeachingTutorials extends JavaPlugin
 {
     /** A reference to the config of the main instance plugin */
+    @Getter
     private PluginConfig mainConfig;
 
     /** A connection to the database */
@@ -905,7 +906,7 @@ public class TeachingTutorials extends JavaPlugin
     {
         return dbConnection;
     }
-    
+
     /**
      * @return The promotion service that is enabled.
      */

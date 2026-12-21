@@ -1,9 +1,9 @@
 package org.btuk.teachingtutorials.guis;
 
+import org.btuk.minecraft.config.PluginConfig;
 import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
@@ -28,8 +28,8 @@ public class MainMenu extends Gui
     /** Notes the size of the inventory */
     private static final int iNumRows = 27;
 
-    /** Gets the config */
-    private final FileConfiguration config;
+    /** A reference to the main config */
+    private final PluginConfig mainConfig;
 
     /** Gets the compulsory tutorial setting */
     private final boolean bCompulsoryTutorialEnabled;
@@ -58,8 +58,8 @@ public class MainMenu extends Gui
     {
         super(plugin.getTutGuiManager(), iNumRows, inventoryName);
         this.plugin = plugin;
-        this.config = plugin.getConfig();
-        this.bCompulsoryTutorialEnabled = config.getBoolean("Compulsory_Tutorial.Enabled");
+        this.mainConfig = plugin.getMainConfig();
+        this.bCompulsoryTutorialEnabled = mainConfig.get("Compulsory_Tutorial.Enabled", Boolean.class);
         this.user = user;
 
         fetchInformation();
@@ -140,7 +140,7 @@ public class MainMenu extends Gui
     {
         ItemStack beginCompulsory = Utils.createItem(Material.BOOK, 1,
                 TutorialGUIUtils.optionTitle("Begin the Starter Tutorial"),
-                TutorialGUIUtils.optionLore("Gain the " +config.getString("Compulsory_Tutorial.RankNew") +" rank"));
+                TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
         super.setItem(14 - 1, beginCompulsory, new GuiAction() {
             @Override
@@ -160,7 +160,7 @@ public class MainMenu extends Gui
         //Restart compulsory
         ItemStack restartCompulsory = Utils.createItem(Material.BOOK, 1,
                 TutorialGUIUtils.optionTitle("Restart the Starter Tutorial"),
-                TutorialGUIUtils.optionLore("Gain the " +config.getString("Compulsory_Tutorial.RankNew") +" rank"));
+                TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
         super.setItem(12 - 1, restartCompulsory, new GuiAction() {
             @Override
@@ -173,7 +173,7 @@ public class MainMenu extends Gui
         //Resume compulsory
         ItemStack resumeCompulsory = Utils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Resume the Starter Tutorial"),
-                TutorialGUIUtils.optionLore("Gain the " +config.getString("Compulsory_Tutorial.RankNew") +" rank"));
+                TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
         super.setItem(16 - 1, resumeCompulsory, new GuiAction() {
             @Override

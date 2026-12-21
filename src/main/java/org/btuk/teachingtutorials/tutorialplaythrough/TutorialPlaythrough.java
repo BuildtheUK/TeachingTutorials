@@ -1,8 +1,8 @@
 package org.btuk.teachingtutorials.tutorialplaythrough;
 
+import org.btuk.minecraft.config.PluginConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.guis.TutorialNavigationMenu;
@@ -618,25 +618,25 @@ public abstract class TutorialPlaythrough
     protected void teleportToLobby()
     {
         //Gets the config
-        FileConfiguration config = this.plugin.getConfig();
+        PluginConfig config = this.plugin.getMainConfig();
 
         String szLobbyTPType = "";
-        szLobbyTPType = config.getString("Lobby_TP_Type");
+        szLobbyTPType = config.get("Lobby_TP_Type", String.class);
 
         //If a server switch is to occur
         if (szLobbyTPType.equals("Server"))
         {
-            String szServerName = config.getString("Server_Name");
+            String szServerName = config.get("Server_Name", String.class);
 
             //Switches the player's server after a delay
-            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> creatorOrStudent.player.performCommand("server " +szServerName), config.getLong("Completion_TP_Wait"));
+            Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> creatorOrStudent.player.performCommand("server " +szServerName), config.get("Completion_TP_Wait", Long.class));
         }
 
         //If a simple player teleport is to occur
         else if (szLobbyTPType.equals("LobbyLocation"))
         {
             //Teleports the player to the lobby after a delay
-            User.teleportPlayerToLobby(creatorOrStudent.player, plugin, config.getLong("Completion_TP_Wait"));
+            User.teleportPlayerToLobby(creatorOrStudent.player, plugin, config.get("Completion_TP_Wait", Long.class));
         }
     }
 }

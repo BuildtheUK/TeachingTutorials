@@ -419,7 +419,7 @@ public class Lesson extends TutorialPlaythrough
 
         //Display a tutorial complete message to the student
         //Gets the time period we have to display the title
-        int iTicks = plugin.getConfig().getInt("Completion_TP_Wait");
+        int iTicks = plugin.getMainConfig().get("Completion_TP_Wait", Integer.class);
         //Display the title
         Display.Title(creatorOrStudent.player, " ", ChatColor.GREEN +"Tutorial Complete!", (int) (iTicks*0.125), (int) (iTicks*0.75), (int) (iTicks*0.125));
 

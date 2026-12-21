@@ -1,9 +1,9 @@
 package org.btuk.teachingtutorials.utils;
 
+import org.btuk.minecraft.config.PluginConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.newlocation.NewLocation;
@@ -182,7 +182,7 @@ public class User
         switch (currentMode)
         {
             case Idle:
-                if (plugin.getConfig().getBoolean("Tutorial_Server"))
+                if (plugin.getMainConfig().get("Tutorial_Server", Boolean.class))
                     plugin.getLogger().log(Level.INFO, ChatColor.LIGHT_PURPLE +"Player "+player.getName() +" is leaving but was idle");
                 break;
             case Doing_Tutorial, Creating_New_Location:
@@ -272,9 +272,9 @@ public class User
     public static void teleportPlayerToLobby(Player player, TeachingTutorials plugin, long waitTimeTicks)
     {
         //Gets a reference to the config
-        FileConfiguration config = plugin.getConfig();
+        PluginConfig config = plugin.getMainConfig();
 
-        World tpWorld = Bukkit.getWorld(config.getString("Spawn_Information.Lobby_World"));
+        World tpWorld = Bukkit.getWorld(config.get("Spawn_Information.Lobby_World", String.class));
         if (tpWorld == null)
         {
             player.sendMessage(Display.errorText("Cannot tp you to lobby"));
@@ -284,7 +284,12 @@ public class User
         {
             //Creates an object representing the location of the lobby - note we don't make this a static member of
             // TeachingTutorials because we want to allow it to change mid-game
-            org.bukkit.Location location = new org.bukkit.Location(tpWorld, config.getDouble("Spawn_Information.Lobby_X"), config.getDouble("Spawn_Information.Lobby_Y"), config.getDouble("Spawn_Information.Lobby_Z"), config.getInt("Spawn_Information.Lobby_Yaw"), config.getInt("Spawn_Information.Lobby_Pitch"));
+            org.bukkit.Location location = new org.bukkit.Location(tpWorld,
+                    config.get("Spawn_Information.Lobby_X", Double.class),
+                    config.get("Spawn_Information.Lobby_Y", Double.class),
+                    config.get("Spawn_Information.Lobby_Z", Double.class),
+                    config.get("Spawn_Information.Lobby_Yaw", Integer.class),
+                    config.get("Spawn_Information.Lobby_Pitch", Integer.class));
 
             //Teleports the player
             Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, new Runnable()
