@@ -209,7 +209,7 @@ public class StepPlaythrough
             case hologram:
                 instructions = new Hologram(this.locationStep.getHologramLocation(world), this.parentStagePlaythrough.tutorialPlaythrough,
                         ChatColor.AQUA +"" +ChatColor.UNDERLINE +ChatColor.BOLD +szStepName, this.locationStep.getInstructions(),
-                        this.step.getStepID(), plugin.getConfig().getInt("Hologram_Max_Width"));
+                        this.step.getStepID(), plugin.getMainConfig().get("Hologram_Max_Width", Integer.class));
                 instructions.showHologram();
                 break;
             default:
@@ -372,7 +372,7 @@ public class StepPlaythrough
             lWaitTime = lWaitTime + 76L;
         //Add on the time it took for the stage title to be displayed
         if (bDelayTitle)
-            lWaitTime = lWaitTime + this.plugin.getConfig().getLong("Stage_Title_Delay_On_Start");
+            lWaitTime = lWaitTime + this.plugin.getMainConfig().get("Stage_Title_Delay_On_Start", Long.class);
 
         //Display the title
         if (lWaitTime == 0L)

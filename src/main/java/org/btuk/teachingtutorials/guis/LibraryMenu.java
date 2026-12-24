@@ -1,6 +1,6 @@
 package org.btuk.teachingtutorials.guis;
 
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;

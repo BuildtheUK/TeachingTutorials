@@ -273,7 +273,7 @@ public class WorldEditCalculation
                     }
 
                     //Wait a few ticks before saying that the blocks have been set to give it a chance to set the blocks before the next calculation
-                    logger.log(Level.INFO,ChatColor.DARK_PURPLE +"In " +plugin.getConfig().getLong("BlockResetDelay") +" ticks we will mark the blocks as having been reset for task: " +iTaskID);
+                    logger.log(Level.INFO,ChatColor.DARK_PURPLE +"In " +plugin.getMainConfig().get("BlockResetDelay", Long.class) +" ticks we will mark the blocks as having been reset for task: " +iTaskID);
 
                     //Mark blocks as reset and unblock calculations queue after a time
                     Bukkit.getScheduler().runTaskLater(plugin, new Runnable() {
@@ -289,7 +289,7 @@ public class WorldEditCalculation
 
                             logger.log(Level.INFO,ChatColor.DARK_PURPLE +"Marked the blocks as having been reset for task: " +iTaskID);
                         }
-                    }, plugin.getConfig().getLong("BlockResetDelay"));
+                    }, plugin.getMainConfig().get("BlockResetDelay", Long.class));
                 }
             });
         }
