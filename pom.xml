@@ -182,9 +182,9 @@
             <version>970d3dc3f7</version>
         </dependency>
         <dependency>
-            <groupId>com.github.BuildtheUK</groupId>
-            <artifactId>BTUKLib</artifactId>
-            <version>2f512969de</version>
+            <groupId>com.github.BuildtheUK.BTUKLib</groupId>
+            <artifactId>Minecraft</artifactId>
+            <version>1.2.1</version>
         </dependency>
         <dependency>
             <groupId>org.mvplugins.multiverse.core</groupId>
@@ -200,7 +200,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>33.8.0-android</version>
+            <version>32.0.1-android</version>
         </dependency>
         <dependency>
             <groupId>net.luckperms</groupId>
