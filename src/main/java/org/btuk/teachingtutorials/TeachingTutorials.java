@@ -2,11 +2,14 @@ package org.btuk.teachingtutorials;
 
 import lombok.Getter;
 import net.bteuk.teachingtutorials.services.PromotionService;
+import org.btuk.minecraft.commands.CommandManager;
+import org.btuk.minecraft.commands.ReloadCommand;
 import org.btuk.minecraft.config.FieldMigration;
-import org.btuk.minecraft.config.PluginConfig;
 import org.btuk.minecraft.gui.GuiListener;
 import org.btuk.minecraft.gui.GuiManager;
+import org.btuk.minecraft.misc.ComponentUtils;
 import org.btuk.minecraft.misc.PlayerUtils;
+import org.btuk.minecraft.plugin.ReloadablePlugin;
 import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
 import org.btuk.teachingtutorials.utils.*;
@@ -22,7 +25,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.btuk.teachingtutorials.commands.Blockspy;
 import org.btuk.teachingtutorials.commands.PlayersPlayingTutorialsCompleter;
 import org.btuk.teachingtutorials.guis.Event;
@@ -46,12 +48,8 @@ import java.util.logging.Level;
 /**
  * The main class of the TeachingTutorials plugin
  */
-public class TeachingTutorials extends JavaPlugin
+public class TeachingTutorials extends ReloadablePlugin
 {
-    /** A reference to the config of the main instance plugin */
-    @Getter
-    private PluginConfig mainConfig;
-
     /** A connection to the database */
     private DBConnection dbConnection;
 
@@ -91,16 +89,47 @@ public class TeachingTutorials extends JavaPlugin
     /** Service to promote players after completing the compulsory tutorial */
     private PromotionService promotionService;
 
+    protected TeachingTutorials() {
+        super(mainConfigFieldMigrations());
+    }
+
+    // OnEnable is called by the bukkit plugin loader.
+    // This performs common startup logic. Including adding the default config.yml config, and adding the /reload command.
+
+    @Override
+    protected ReloadCommand getReloadCommand() {
+        return new ReloadCommand(this) {
+            @Override
+            protected String getPluginName() {
+                return "TeachingTutorials";
+            }
+
+            @Override
+            protected String getReloadPermission() {
+                return "TeachingTutorials.Admin";
+            }
+
+            @Override
+            protected void handleArgs(io.papermc.paper.command.brigadier.CommandSourceStack commandSourceStack, String[] args) {
+
+            }
+        };
+    }
+
+    @Override
+    public void reload() {
+        // Reload main config
+        super.reload();
+        getComponentLogger().info(ComponentUtils.success("The plugin configuration has been reloaded."));
+    }
+
     /**
      * Performs all of the startup logic for this plugin
      */
     @Override
-    public void onEnable()
+    protected void startPlugin(CommandManager commandManager)
     {
-        //Initialise the config - including updating and migration of the config file based on the file in Resources
-        mainConfig = new PluginConfig(this, mainConfigFieldMigrations(), "config.yml");
-
-        if (!mainConfig.get("Enabled", Boolean.class))
+        if (!getMainConfig().get("Enabled", Boolean.class))
         {
             getLogger().warning("Teaching Tutorials is disabled, enable in config");
             this.setEnabled(false);
@@ -112,7 +141,7 @@ public class TeachingTutorials extends JavaPlugin
         //-------------------------------------------------------------------------
         //Initiate the DB connection object and attempt set up from config and connect
         dbConnection = new DBConnection();
-        dbConnection.mysqlSetup(mainConfig);
+        dbConnection.mysqlSetup(getMainConfig());
 
         //Test whether database connected
         if (dbConnection.connect())
@@ -228,7 +257,7 @@ public class TeachingTutorials extends JavaPlugin
         PlayerUtils.protectedItems.add(menu);
 
         //Gets the slot index where the menu should be placed
-        iLearningMenuSlot = this.mainConfig.get("Learning_Menu_Slot", Integer.class);
+        iLearningMenuSlot = this.getMainConfig().get("Learning_Menu_Slot", Integer.class);
 
         if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
         {
@@ -261,7 +290,7 @@ public class TeachingTutorials extends JavaPlugin
                         }
                     }
                 }
-            }, 0L, this.mainConfig.get("Menu_Icon_Refresh_Period", Integer.class));
+            }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
         }
 
         //-----------------------------------------------
@@ -327,7 +356,7 @@ public class TeachingTutorials extends JavaPlugin
                         //Do nothing, they may still be in server transport
                 }
             }
-        }, 0L, this.mainConfig.get("Events_Check_Period", Integer.class));
+        }, 0L, this.getMainConfig().get("Events_Check_Period", Integer.class));
 
 
         //----------------------------------------
@@ -348,7 +377,7 @@ public class TeachingTutorials extends JavaPlugin
                 //Calls for the blocks to be displayed. This will only action if the group is not stale.
                 virtualBlockGroup.displayBlocks();
             }
-        }, 0, this.mainConfig.get("Virtual_Block_Refresh", Integer.class));
+        }, 0, this.getMainConfig().get("Virtual_Block_Refresh", Integer.class));
 
 
         //-----------------------------------------
@@ -434,13 +463,13 @@ public class TeachingTutorials extends JavaPlugin
                     }
                 }
             });
-        }, 1, this.mainConfig.get("World_Reset_Period", Integer.class));
+        }, 1, this.getMainConfig().get("World_Reset_Period", Integer.class));
 
         //---------------------------------------
         //---------------Listeners---------------
         //---------------------------------------
 
-        //Handles welcome message and gamemode
+        //Handles user tracking and teleportation to spawn
         new JoinLeaveEvent(this);
 
         //Handles menus
@@ -1034,7 +1063,7 @@ public class TeachingTutorials extends JavaPlugin
      * Append any config field name changes here
      * @return A list of FieldMigration objects
      */
-    private List<FieldMigration> mainConfigFieldMigrations() {
+    private static List<FieldMigration> mainConfigFieldMigrations() {
         ArrayList<FieldMigration> list = new ArrayList<>(0);
         //list.add(new FieldMigration(new ConfigVersion(1,14,10), "Test_Field", "Test_Field_2"));
         return list;
