@@ -24,7 +24,6 @@ import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -38,7 +37,6 @@ import org.btuk.teachingtutorials.services.TutorialsPromotionService;
 import org.btuk.teachingtutorials.tutorialplaythrough.FundamentalTaskType;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
 import org.btuk.teachingtutorials.listeners.GlobalPlayerCommandProcess;
-import org.btuk.teachingtutorials.utils.plugins.WorldEditImplementation;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
@@ -83,9 +81,6 @@ public class TeachingTutorials extends ReloadablePlugin
      */
     @Getter
     private Stack<VirtualBlockGroup<org.bukkit.Location, BlockData>> virtualBlockGroups;
-
-    /** Identifies which world edit is being used */
-    public WorldEditImplementation worldEditImplementation;
 
     /** Stores how many calculations have been attempted since a success */
     public int iFailedCalculations;
@@ -404,48 +399,18 @@ public class TeachingTutorials extends ReloadablePlugin
             return;
         }
 
-        //Checks the existence of the soft dependencies
-        if (!Bukkit.getPluginManager().isPluginEnabled("DecentHolograms"))
-        {
-            getLogger().severe("*** DecentHolograms is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        if (!Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core"))
-        {
-            getLogger().severe("*** Multiverse-Core is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        if (!Bukkit.getPluginManager().isPluginEnabled("WorldGuard"))
-        {
-            getLogger().severe("*** WorldGuard is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
+        boolean bDependenciesPresent = false;
 
-        if (Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit"))
+        //Checks the existence of the soft dependencies
+        bDependenciesPresent = isPluginEnabled("DecentHolograms");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("Multiverse-Core");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("WorldGuard");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("FastAsyncWorldEdit");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("VoidGen");
+
+        if (!bDependenciesPresent)
         {
-            worldEditImplementation = WorldEditImplementation.FAWE;
-            getLogger().info("WorldEdit implementation detected as FAWE");
-        }
-        else if (Bukkit.getPluginManager().isPluginEnabled("WorldEdit"))
-        {
-            worldEditImplementation = WorldEditImplementation.WorldEdit;
-            getLogger().severe("WorldEdit implementation detected as WorldEdit (not FAWE). Please change to FAWE to continue.");
-            getLogger().severe("Contact the authors of the plugin for support");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        else
-        {
-            worldEditImplementation = WorldEditImplementation.NONE;
-            getLogger().severe("*** No type of WorldEdit is loaded on the server. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
+            getLogger().severe("*** The named dependencies are missing. This plugin will be disabled. ***");
             this.setEnabled(false);
             return;
         }
@@ -1122,5 +1087,20 @@ public class TeachingTutorials extends ReloadablePlugin
         ArrayList<FieldMigration> list = new ArrayList<>(0);
         //list.add(new FieldMigration(new ConfigVersion(1,14,10), "Test_Field", "Test_Field_2"));
         return list;
+    }
+
+    /**
+     * Checks if the named plugin is enabled, and logs such if not.
+     * @param pluginName The name of the plugin to check enablement
+     * @return True if the named plugin is enabled, else false
+     */
+    private boolean isPluginEnabled(String pluginName)
+    {
+        if (!Bukkit.getPluginManager().isPluginEnabled(pluginName))
+        {
+            getLogger().severe("*** "+pluginName +" is not installed or not enabled. ***");
+            return false;
+        }
+        return true;
     }
 }
