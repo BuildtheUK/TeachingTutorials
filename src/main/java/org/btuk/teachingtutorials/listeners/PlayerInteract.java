@@ -3,6 +3,7 @@ package org.btuk.teachingtutorials.listeners;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -14,6 +15,7 @@ import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.utils.Display;
 import org.btuk.teachingtutorials.utils.User;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * An interaction listener used to detect clicks of the menu item in the hot-bar
@@ -23,13 +25,16 @@ public class PlayerInteract implements Listener
     /** A reference to the instance of the TeachingTutorials plugin */
     private final TeachingTutorials plugin;
 
+    private final ItemStack menu;
+
     /**
      * Constructs the object and registers the event listeners
      * @param plugin A reference to the instance of the TeachingTutorials plugin
      */
-    public PlayerInteract(TeachingTutorials plugin)
+    public PlayerInteract(TeachingTutorials plugin, ItemStack menu)
     {
         this.plugin = plugin;
+        this.menu = menu;
         Bukkit.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
@@ -58,7 +63,7 @@ public class PlayerInteract implements Listener
         if (event.getItem() != null)
         {
             //Checks whether the item is equal to the menu item
-            if (event.getItem().equals(TeachingTutorials.menu))
+            if (event.getItem().equals(menu))
             {
                 //Cancel the event
                 event.setCancelled(true);
@@ -103,7 +108,7 @@ public class PlayerInteract implements Listener
         }
 
         //Checks whether the item is equal to the menu item
-        if (event.getCurrentItem().equals(TeachingTutorials.menu))
+        if (event.getCurrentItem().equals(menu))
         {
             //Cancel the event
             event.setCancelled(true);
@@ -135,28 +140,28 @@ public class PlayerInteract implements Listener
             return;
         }
 
-        if (e.getOffHandItem().equals(TeachingTutorials.menu)) {
+        if (e.getOffHandItem().equals(menu)) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dropItem(PlayerDropItemEvent e) {
-        if (e.getItemDrop().getItemStack().equals(TeachingTutorials.menu)) {
+        if (e.getItemDrop().getItemStack().equals(menu)) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dragItem(InventoryMoveItemEvent e) {
-        if (e.getItem().equals(TeachingTutorials.menu)) {
+        if (e.getItem().equals(menu)) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dragItem(InventoryDragEvent e) {
-        if (e.getOldCursor().equals(TeachingTutorials.menu)) {
+        if (e.getOldCursor().equals(menu)) {
             e.setCancelled(true);
         }
 
@@ -164,9 +169,13 @@ public class PlayerInteract implements Listener
             return;
         }
 
-        if (e.getCursor().equals(TeachingTutorials.menu)) {
+        if (e.getCursor().equals(menu)) {
             e.setCancelled(true);
         }
     }
 
+    public void unregister()
+    {
+        HandlerList.unregisterAll(this);
+    }
 }

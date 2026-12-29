@@ -156,4 +156,27 @@ public class Utils {
         fm.setPower(1);
         f.setFireworkMeta(fm);
     }
+
+    /**
+     *
+     * @param player Player to remove the item from
+     * @param slot Slot to remove the item from (1-9)
+     * @param itemStack The item to remove
+     */
+    public static void removeItemFromPlayerSlot(Player player, int slot, ItemStack itemStack) {
+        Bukkit.getLogger().info("Removing item stack from slot " + slot + " from player " + player.getName());
+        ItemStack item = player.getInventory().getItem(slot-1);
+
+        if (item != null) {
+            if (item.equals(itemStack)) {
+                player.getInventory().setItem(slot-1, null);
+                Bukkit.getLogger().info("Removed item from player " + player.getName());
+            }
+            else
+                Bukkit.getLogger().warning("The item in " + player.getName()+"'s slot "+slot +" is not equal to the one to delete");
+        }
+        else {
+            Bukkit.getLogger().warning("There is no item in slot " +slot +" for player " + player.getName());
+        }
+    }
 }
