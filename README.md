@@ -13,7 +13,7 @@ It will provide a foundation for a tutorials system which can be used throughout
 
 
 ## Versions
-Native to Minecraft version 1.18.2, confirmed to work up to 26.3
+Native to Minecraft version 1.20.6, confirmed to work up to 26.3
 
 ## Requires
 - FAWE
