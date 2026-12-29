@@ -2,11 +2,18 @@ package org.btuk.teachingtutorials;
 
 import lombok.Getter;
 import net.bteuk.teachingtutorials.services.PromotionService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.btuk.minecraft.commands.CommandManager;
+import org.btuk.minecraft.commands.ReloadCommand;
 import org.btuk.minecraft.config.FieldMigration;
-import org.btuk.minecraft.config.PluginConfig;
 import org.btuk.minecraft.gui.GuiListener;
 import org.btuk.minecraft.gui.GuiManager;
+import org.btuk.minecraft.misc.ComponentUtils;
 import org.btuk.minecraft.misc.PlayerUtils;
+import org.btuk.minecraft.plugin.ReloadablePlugin;
+import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
 import org.btuk.teachingtutorials.utils.*;
@@ -17,19 +24,18 @@ import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.btuk.teachingtutorials.commands.Blockspy;
 import org.btuk.teachingtutorials.commands.PlayersPlayingTutorialsCompleter;
 import org.btuk.teachingtutorials.guis.Event;
 import org.btuk.teachingtutorials.guis.MainMenu;
 import org.btuk.teachingtutorials.services.TutorialsPromotionService;
 import org.btuk.teachingtutorials.tutorialplaythrough.FundamentalTaskType;
-import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
 import org.btuk.teachingtutorials.listeners.GlobalPlayerCommandProcess;
 import org.btuk.teachingtutorials.utils.plugins.WorldEditImplementation;
@@ -46,17 +52,13 @@ import java.util.logging.Level;
 /**
  * The main class of the TeachingTutorials plugin
  */
-public class TeachingTutorials extends JavaPlugin
+public class TeachingTutorials extends ReloadablePlugin
 {
-    /** A reference to the config of the main instance plugin */
-    @Getter
-    private PluginConfig mainConfig;
-
     /** A connection to the database */
     private DBConnection dbConnection;
 
     /** An item stack for the menu opener icon */
-    public static ItemStack menu;
+    private static ItemStack menu;
 
     /** The gui manager */
     @Getter
@@ -91,16 +93,289 @@ public class TeachingTutorials extends JavaPlugin
     /** Service to promote players after completing the compulsory tutorial */
     private PromotionService promotionService;
 
+    private int learningMenuInventoryTaskID;
+    private int eventCheckTaskID;
+    private int virtualBlocksRefresherTaskID;
+    private int calculationEventsScheduleTaskID;
+    private int worldResetterScheduleTaskID;
+    private PlayerInteract invItemInteractListener;
+
+    protected TeachingTutorials() {
+        super(mainConfigFieldMigrations());
+    }
+
+    // OnEnable is called by the bukkit plugin loader.
+    // This performs common startup logic. Including adding the default config.yml config, and adding the /reload command.
+
+    @Override
+    protected ReloadCommand getReloadCommand() {
+        return new ReloadCommand(this) {
+            @Override
+            protected String getPluginName() {
+                return "TeachingTutorials";
+            }
+
+            @Override
+            protected String getReloadPermission() {
+                return "TeachingTutorials.Admin";
+            }
+
+            @Override
+            protected void handleArgs(io.papermc.paper.command.brigadier.CommandSourceStack commandSourceStack, String[] args) {
+
+            }
+        };
+    }
+
+    @Override
+    public void reload() {
+        // Reload main config
+        super.reload();
+        getComponentLogger().info(ComponentUtils.success("The plugin configuration has been reloaded."));
+
+        unloadReloadableModules();
+
+        loadReloadableModules();
+    }
+
+    /**
+     * Unloads the modules which are reloadable
+     */
+    private void unloadReloadableModules()
+    {
+        // Unload learning menu opener icon
+        PlayerUtils.protectedItems.remove(menu);
+        for (Player player : Bukkit.getOnlinePlayers())
+            Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
+        menu = null;
+        invItemInteractListener.unregister();
+        getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
+
+        // Unload event checker
+        getServer().getScheduler().cancelTask(eventCheckTaskID);
+
+        // Unload virtual blocks refresher
+        getServer().getScheduler().cancelTask(virtualBlocksRefresherTaskID);
+
+        // Unload calculation events schedule
+        getServer().getScheduler().cancelTask(calculationEventsScheduleTaskID);
+
+        // Unload world resetter schedule
+        getServer().getScheduler().cancelTask(worldResetterScheduleTaskID);
+    }
+
+    /**
+     * Loads the modules which are reloadable
+     */
+    private void loadReloadableModules()
+    {
+        //------------------------------------------------
+        //-------------- Create menu opener --------------
+        //------------------------------------------------
+
+        //Initiates the menu item as an emerald with "Learning Menu" name
+        menu = new ItemStack(Material.EMERALD);
+        ItemMeta meta = menu.getItemMeta();
+        meta.displayName(Component.text("Learning Menu", NamedTextColor.GREEN)
+                .decoration(TextDecoration.ITALIC, false)
+                .decoration(TextDecoration.BOLD, true));
+        menu.setItemMeta(meta);
+
+        PlayerUtils.protectedItems.add(menu);
+
+        //Gets the slot index where the menu should be placed
+        iLearningMenuSlot = this.getMainConfig().get("Learning_Menu_Slot", Integer.class);
+
+        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
+        {
+            //Repeating schedule - updates the learning menu slot to make sure all player always have the learning menu icon
+            learningMenuInventoryTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
+                public void run()
+                {
+                    //Stores the item in the slot where the learning menu ought to be
+                    ItemStack currentItemInSlot;
+
+                    //Goes through all players
+                    for (Player p : Bukkit.getOnlinePlayers())
+                    {
+                        //Gets the item in the slot where the learning menu ought to be
+                        currentItemInSlot = p.getInventory().getItem(iLearningMenuSlot - 1);
+
+                        //Updates the slot if necessary
+                        if (currentItemInSlot == null)
+                        {
+                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
+                        }
+                        else if (!currentItemInSlot.equals(menu))
+                        {
+                            //Attempts to move the current item to a free slot if there is one available
+                            int iEmptySlot = PlayerUtils.getAvailableHotbarSlot(p);
+                            if (iEmptySlot != -1)
+                                p.getInventory().setItem(iEmptySlot, currentItemInSlot);
+
+                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
+                        }
+                    }
+                }
+            }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
+        }
+
+        // Load menu listener
+        invItemInteractListener = new PlayerInteract(this, menu);
+
+        //---------------------------------------
+        //----------Sets up event check----------
+        //---------------------------------------
+        eventCheckTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+            public void run()
+            {
+                //Deal with external events in the DB
+                ArrayList<Event> events = Event.getLatestEvents(dbConnection, getLogger());
+                int iNumEvents = events.size();
+                Event event;
+                User user;
+
+                //Goes through all of the fetched events
+                for (int i = 0 ; i < iNumEvents ; i++)
+                {
+                    //Stores the event in its own local variable
+                    event = events.get(i);
+
+                    //Gets the user from the list of the plugin's users based on the player
+                    user = User.identifyUser(TeachingTutorials.this, event.getPlayer());
+                    if (user != null)
+                    {
+                        MainMenu.performEvent(event.getEventType(), user, TeachingTutorials.this, event.getData());
+                        /*
+                        We only want the event to be removed if the player was on the server and the event took place
+                        There may be a delay/lag period where the event is in the DB but the user isn't yet on the server
+                        So we want to keep the event around if that happens so on the next run through the user who might
+                        Now be on the server will be taken to a tutorial or whatever
+                         */
+                        event.remove(dbConnection, getLogger());
+                    }
+                    //else
+                    //Do nothing, they may still be in server transport
+                }
+            }
+        }, 0L, this.getMainConfig().get("Events_Check_Period", Integer.class));
+
+
+        //----------------------------------------
+        //--------Refreshes virtual blocks--------
+        //----------------------------------------
+        virtualBlocksRefresherTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        {
+            //Declares the temporary list object
+            VirtualBlockGroup<Location, BlockData> virtualBlockGroup;
+
+            //Goes through all virtual block groups
+            int iTasksActive = virtualBlockGroups.size();
+            for (int j = 0 ; j < iTasksActive ; j++)
+            {
+                //Extracts the jth virtual block group
+                virtualBlockGroup = virtualBlockGroups.get(j);
+
+                //Calls for the blocks to be displayed. This will only action if the group is not stale.
+                virtualBlockGroup.displayBlocks();
+            }
+        }, 0, this.getMainConfig().get("Virtual_Block_Refresh", Integer.class));
+
+
+        //-----------------------------------------
+        //------ Performs calculation events ------
+        //-----------------------------------------
+        iFailedCalculations = 0;
+        calculationEventsScheduleTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        {
+            if (!WorldEdit.isCurrentCalculationOngoing())
+            {
+                iFailedCalculations = 0;
+
+                WorldEditCalculation worldEditCalculation = WorldEdit.pendingCalculations.peek();
+                if (worldEditCalculation != null)
+                {
+                    getLogger().log(Level.INFO, ChatColor.YELLOW +"Calculation not already in progress, a new one has been detected");
+                    worldEditCalculation.runCalculation();
+                }
+            }
+            else
+            {
+                iFailedCalculations++;
+                getLogger().log(Level.INFO, ChatColor.YELLOW +"Calculation ongoing, not initiating a new one");
+                double dSecondsPerLoop = 6d/20d; // = second per tick * ticks per loop
+                double iSecondsSinceFailedCalculation = iFailedCalculations * dSecondsPerLoop;
+                if (iSecondsSinceFailedCalculation >= 15 && WorldEdit.pendingCalculations.peek() != null)
+                {
+                    WorldEdit.pendingCalculations.peek().terminateCalculation();
+                }
+            }
+        }, 0, 6L);
+
+        //Resets the world on a timer - when in a calculation, goes through all active virtual blocks and resets the
+        // world back to the state in which it was before the virtual blocks were added, then redisplays the virtual
+        // blocks to the viewers
+        worldResetterScheduleTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        {
+            //Run the resetting
+            Bukkit.getScheduler().runTask(TeachingTutorials.this, new Runnable() {
+                @Override
+                public void run()
+                {
+                    if (!WorldEdit.isCurrentCalculationOngoing())
+                    {
+                        int iTasksActive = virtualBlockGroups.size();
+                        for (int j = iTasksActive-1 ; j >=0 ; j--)
+                        {
+                            VirtualBlockGroup<Location, BlockData> virtualBlockGroup = virtualBlockGroups.get(j);
+                            //Attempt to remove stale groups
+                            if (virtualBlockGroup.isStale())
+                            {
+                                virtualBlockGroup.removeBlocks();
+                                TeachingTutorials.this.getLogger().log(Level.FINE, "Found stale at head, removing a virtual blocks group for " +virtualBlockGroup.getOwner());
+                                virtualBlockGroups.remove(j);
+                            }
+                            //If this group is not stale then break the clean up
+                            else
+                            {
+                                break;
+                            }
+                        }
+
+                        //Get the list of virtual blocks
+                        VirtualBlockGroup[] virtualBlockGroups = TeachingTutorials.this.getVirtualBlockGroups().toArray(VirtualBlockGroup[]::new);
+
+                        //Declares the temporary list object
+                        VirtualBlockGroup<Location, BlockData> virtualBlockGroup;
+
+                        //Goes through all virtual block groups - will do this going from end of tutorial to start
+                        iTasksActive = virtualBlockGroups.length;
+                        for (int j = iTasksActive-1 ; j >=0 ; j--)
+                        {
+                            //Extracts the jth virtual block group
+                            virtualBlockGroup = virtualBlockGroups[j];
+
+                            //Call for the world blocks to be reset
+                            virtualBlockGroup.resetWorld(TeachingTutorials.this);
+                            //Todo: These don't get done in sync. All world setting needs to be waited on with events.
+                            //In order to solve this temporarily, make sure the virtual block refresh period occurs more frequently
+                            // than the world reset
+                            virtualBlockGroup.displayBlocks();
+                        }
+                    }
+                }
+            });
+        }, 1, this.getMainConfig().get("World_Reset_Period", Integer.class));
+    }
+
+
     /**
      * Performs all of the startup logic for this plugin
      */
     @Override
-    public void onEnable()
+    protected void startPlugin(CommandManager commandManager)
     {
-        //Initialise the config - including updating and migration of the config file based on the file in Resources
-        mainConfig = new PluginConfig(this, mainConfigFieldMigrations(), "config.yml");
-
-        if (!mainConfig.get("Enabled", Boolean.class))
+        if (!getMainConfig().get("Enabled", Boolean.class))
         {
             getLogger().warning("Teaching Tutorials is disabled, enable in config");
             this.setEnabled(false);
@@ -112,7 +387,7 @@ public class TeachingTutorials extends JavaPlugin
         //-------------------------------------------------------------------------
         //Initiate the DB connection object and attempt set up from config and connect
         dbConnection = new DBConnection();
-        dbConnection.mysqlSetup(mainConfig);
+        dbConnection.mysqlSetup(getMainConfig());
 
         //Test whether database connected
         if (dbConnection.connect())
@@ -215,55 +490,6 @@ public class TeachingTutorials extends JavaPlugin
             }
         }
 
-        //------------------------------------------------
-        //-------------- Create menu opener --------------
-        //------------------------------------------------
-
-        //Initiates the menu item as an emerald with "Learning Menu" name
-        menu = new ItemStack(Material.EMERALD);
-        ItemMeta meta = menu.getItemMeta();
-        meta.setDisplayName(ChatColor.GREEN + "" + ChatColor.BOLD + "Learning Menu");
-        menu.setItemMeta(meta);
-
-        PlayerUtils.protectedItems.add(menu);
-
-        //Gets the slot index where the menu should be placed
-        iLearningMenuSlot = this.mainConfig.get("Learning_Menu_Slot", Integer.class);
-
-        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
-        {
-            //Repeating schedule - updates the learning menu slot to make sure all player always have the learning menu icon
-            this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
-                public void run()
-                {
-                    //Stores the item in the slot where the learning menu ought to be
-                    ItemStack currentItemInSlot;
-
-                    //Goes through all players
-                    for (Player p : Bukkit.getOnlinePlayers())
-                    {
-                        //Gets the item in the slot where the learning menu ought to be
-                        currentItemInSlot = p.getInventory().getItem(iLearningMenuSlot - 1);
-
-                        //Updates the slot if necessary
-                        if (currentItemInSlot == null)
-                        {
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
-                        else if (!currentItemInSlot.equals(menu))
-                        {
-                            //Attempts to move the current item to a free slot if there is one available
-                            int iEmptySlot = PlayerUtils.getAvailableHotbarSlot(p);
-                            if (iEmptySlot != -1)
-                                p.getInventory().setItem(iEmptySlot, currentItemInSlot);
-
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
-                    }
-                }
-            }, 0L, this.mainConfig.get("Menu_Icon_Refresh_Period", Integer.class));
-        }
-
         //-----------------------------------------------
         //--------- Initialises the Gui Manager ---------
         //-----------------------------------------------
@@ -292,159 +518,17 @@ public class TeachingTutorials extends JavaPlugin
             return;
         }
 
-        //---------------------------------------
-        //----------Sets up event check----------
-        //---------------------------------------
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
-            public void run()
-            {
-                //Deal with external events in the DB
-                ArrayList<Event> events = Event.getLatestEvents(dbConnection, getLogger());
-                int iNumEvents = events.size();
-                Event event;
-                User user;
-
-                //Goes through all of the fetched events
-                for (int i = 0 ; i < iNumEvents ; i++)
-                {
-                    //Stores the event in its own local variable
-                    event = events.get(i);
-
-                    //Gets the user from the list of the plugin's users based on the player
-                    user = User.identifyUser(TeachingTutorials.this, event.getPlayer());
-                    if (user != null)
-                    {
-                        MainMenu.performEvent(event.getEventType(), user, TeachingTutorials.this, event.getData());
-                        /*
-                        We only want the event to be removed if the player was on the server and the event took place
-                        There may be a delay/lag period where the event is in the DB but the user isn't yet on the server
-                        So we want to keep the event around if that happens so on the next run through the user who might
-                        Now be on the server will be taken to a tutorial or whatever
-                         */
-                        event.remove(dbConnection, getLogger());
-                    }
-                    //else
-                        //Do nothing, they may still be in server transport
-                }
-            }
-        }, 0L, this.mainConfig.get("Events_Check_Period", Integer.class));
-
-
-        //----------------------------------------
-        //--------Refreshes virtual blocks--------
-        //----------------------------------------
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
-        {
-            //Declares the temporary list object
-            VirtualBlockGroup<Location, BlockData> virtualBlockGroup;
-
-            //Goes through all virtual block groups
-            int iTasksActive = virtualBlockGroups.size();
-            for (int j = 0 ; j < iTasksActive ; j++)
-            {
-                //Extracts the jth virtual block group
-                virtualBlockGroup = virtualBlockGroups.get(j);
-
-                //Calls for the blocks to be displayed. This will only action if the group is not stale.
-                virtualBlockGroup.displayBlocks();
-            }
-        }, 0, this.mainConfig.get("Virtual_Block_Refresh", Integer.class));
-
-
-        //-----------------------------------------
-        //------ Performs calculation events ------
-        //-----------------------------------------
-        iFailedCalculations = 0;
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
-        {
-            if (!WorldEdit.isCurrentCalculationOngoing())
-            {
-                iFailedCalculations = 0;
-
-                WorldEditCalculation worldEditCalculation = WorldEdit.pendingCalculations.peek();
-                if (worldEditCalculation != null)
-                {
-                    getLogger().log(Level.INFO, ChatColor.YELLOW +"Calculation not already in progress, a new one has been detected");
-                    worldEditCalculation.runCalculation();
-                }
-            }
-            else
-            {
-                iFailedCalculations++;
-                getLogger().log(Level.INFO, ChatColor.YELLOW +"Calculation ongoing, not initiating a new one");
-                double dSecondsPerLoop = 6d/20d; // = second per tick * ticks per loop
-                double iSecondsSinceFailedCalculation = iFailedCalculations * dSecondsPerLoop;
-                if (iSecondsSinceFailedCalculation >= 15 && WorldEdit.pendingCalculations.peek() != null)
-                {
-                    WorldEdit.pendingCalculations.peek().terminateCalculation();
-                }
-            }
-        }, 0, 6L);
-
-        //Resets the world on a timer - when in a calculation, goes through all active virtual blocks and resets the
-        // world back to the state in which it was before the virtual blocks were added, then redisplays the virtual
-        // blocks to the viewers
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
-        {
-            //Run the resetting
-            Bukkit.getScheduler().runTask(TeachingTutorials.this, new Runnable() {
-                @Override
-                public void run()
-                {
-                    if (!WorldEdit.isCurrentCalculationOngoing())
-                    {
-                        int iTasksActive = virtualBlockGroups.size();
-                        for (int j = iTasksActive-1 ; j >=0 ; j--)
-                        {
-                            VirtualBlockGroup<Location, BlockData> virtualBlockGroup = virtualBlockGroups.get(j);
-                            //Attempt to remove stale groups
-                            if (virtualBlockGroup.isStale())
-                            {
-                                virtualBlockGroup.removeBlocks();
-                                TeachingTutorials.this.getLogger().log(Level.FINE, "Found stale at head, removing a virtual blocks group for " +virtualBlockGroup.getOwner());
-                                virtualBlockGroups.remove(j);
-                            }
-                            //If this group is not stale then break the clean up
-                            else
-                            {
-                                break;
-                            }
-                        }
-
-                        //Get the list of virtual blocks
-                        VirtualBlockGroup[] virtualBlockGroups = TeachingTutorials.this.getVirtualBlockGroups().toArray(VirtualBlockGroup[]::new);
-
-                        //Declares the temporary list object
-                        VirtualBlockGroup<Location, BlockData> virtualBlockGroup;
-
-                        //Goes through all virtual block groups - will do this going from end of tutorial to start
-                        iTasksActive = virtualBlockGroups.length;
-                        for (int j = iTasksActive-1 ; j >=0 ; j--)
-                        {
-                            //Extracts the jth virtual block group
-                            virtualBlockGroup = virtualBlockGroups[j];
-
-                            //Call for the world blocks to be reset
-                            virtualBlockGroup.resetWorld(TeachingTutorials.this);
-                            //Todo: These don't get done in sync. All world setting needs to be waited on with events.
-                            //In order to solve this temporarily, make sure the virtual block refresh period occurs more frequently
-                            // than the world reset
-                            virtualBlockGroup.displayBlocks();
-                        }
-                    }
-                }
-            });
-        }, 1, this.mainConfig.get("World_Reset_Period", Integer.class));
+        // Loads the menu icon, event checker schedule, among other things
+        loadReloadableModules();
 
         //---------------------------------------
         //---------------Listeners---------------
         //---------------------------------------
 
-        //Handles welcome message and gamemode
+        //Handles user tracking and teleportation to spawn
         new JoinLeaveEvent(this);
 
         //Handles menus
-        new PlayerInteract(this);
         new GuiListener(tutGuiManager).register(this);
 
         //Handles tpll, ll and /tutorials
@@ -1034,7 +1118,7 @@ public class TeachingTutorials extends JavaPlugin
      * Append any config field name changes here
      * @return A list of FieldMigration objects
      */
-    private List<FieldMigration> mainConfigFieldMigrations() {
+    private static List<FieldMigration> mainConfigFieldMigrations() {
         ArrayList<FieldMigration> list = new ArrayList<>(0);
         //list.add(new FieldMigration(new ConfigVersion(1,14,10), "Test_Field", "Test_Field_2"));
         return list;

@@ -115,17 +115,13 @@ public class Tpll extends PlaythroughTask implements Listener
 
                 //Displays the marker on the world
                 World world = this.parentGroupPlaythrough.getParentStep().getParentStage().getLocation().getWorld();
-
+                final Location markerLocation = GeometricUtils.convertToBukkitLocation(world, dTargetCoords[0], dTargetCoords[1]).add(0, 1, 0);
                 iMarkerTaskID = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, new Runnable() {
                     @Override
                     public void run()
                     {
                         if (bActive)
-                            player.spawnParticle(Particle.REDSTONE, GeometricUtils.convertToBukkitLocation(world, dTargetCoords[0], dTargetCoords[1]).add(0, 1, 0), 10, new Particle.DustOptions(Color.GREEN, 3));
-                        else
-                        {
-                            //We cancel the schedule so it shouldn't reach this too much
-                        }
+                            player.spawnParticle(Particle.DUST, markerLocation, 10, new Particle.DustOptions(Color.GREEN, 2));
                     }
                 }, 0L, 15L);
                 break;
