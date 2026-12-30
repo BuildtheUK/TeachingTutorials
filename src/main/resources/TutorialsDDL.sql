@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Tutorials` (
   `Author` CHAR(36) NOT NULL,
   PRIMARY KEY (`TutorialID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`CategoryPoints` (
     FOREIGN KEY (`TutorialID`)
     REFERENCES `TeachingTutorials`.`Tutorials` (`TutorialID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Events` (
   `Timestamp` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `Data` INT)
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Stages` (
     FOREIGN KEY (`TutorialID`)
     REFERENCES `TeachingTutorials`.`Tutorials` (`TutorialID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Steps` (
     FOREIGN KEY (`StageID`)
     REFERENCES `TeachingTutorials`.`Stages` (`StageID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Groups` (
     FOREIGN KEY (`StepID`)
     REFERENCES `TeachingTutorials`.`Steps` (`StepID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Locations` (
   `LocationName` VARCHAR(100) DEFAULT "",
   PRIMARY KEY (`LocationID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Players` (
   `CompletedCompulsory` TINYINT NOT NULL DEFAULT '0',
   PRIMARY KEY (`UUID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Lessons` (
     FOREIGN KEY (`UUID`)
     REFERENCES `TeachingTutorials`.`Players` (`UUID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -190,7 +190,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`LocationSteps` (
     FOREIGN KEY (`Step`)
     REFERENCES `TeachingTutorials`.`Steps` (`StepID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Tasks` (
     FOREIGN KEY (`GroupID`)
     REFERENCES `TeachingTutorials`.`Groups` (`GroupID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`LocationTasks` (
     FOREIGN KEY (`TaskID`)
     REFERENCES `TeachingTutorials`.`Tasks` (`TaskID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -247,7 +247,7 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`Scores` (
     FOREIGN KEY (`LessonID`)
     REFERENCES `TeachingTutorials`.`Lessons` (`LessonID`))
 ENGINE = InnoDB
-DEFAULT CHARACTER SET = latin1;
+DEFAULT CHARACTER SET = utf8mb4;
 
 
 -- -----------------------------------------------------
@@ -268,4 +268,4 @@ CREATE TABLE IF NOT EXISTS `TeachingTutorials`.`TutorialRecommendations` (
     FOREIGN KEY (`TutorialID`)
     REFERENCES `TeachingTutorials`.`Tutorials` (`TutorialID`))
     ENGINE = InnoDB
-    DEFAULT CHARACTER SET = latin1;
+    DEFAULT CHARACTER SET = utf8mb4;

@@ -1009,6 +1009,8 @@ public class TeachingTutorials extends ReloadablePlugin
                 //Executes the update and returns how many rows were changed
                 SQL.executeUpdate(statements[i]);
             }
+
+            migrateTextTablesToUtf8mb4();
         }
         catch (IOException e)
         {
@@ -1041,6 +1043,41 @@ public class TeachingTutorials extends ReloadablePlugin
             dbConnection.disconnect();
         }
         return true;
+    }
+
+    private void migrateTextTablesToUtf8mb4() throws SQLException
+    {
+        String[] tables = {
+                "Tutorials", "CategoryPoints", "Events", "Stages", "Steps",
+                "Locations", "LocationSteps", "Tasks", "LocationTasks", "Scores",
+                "TutorialRecommendations"
+        };
+
+        Connection connection = dbConnection.getConnection();
+        for (String table : tables)
+        {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT TABLE_COLLATION FROM information_schema.TABLES " +
+                            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?"))
+            {
+                statement.setString(1, table);
+                try (ResultSet resultSet = statement.executeQuery())
+                {
+                    if (resultSet.next())
+                    {
+                        String collation = resultSet.getString(1);
+                        if (collation != null && !collation.startsWith("utf8mb4_"))
+                        {
+                            try (Statement alterStatement = connection.createStatement())
+                            {
+                                alterStatement.executeUpdate("ALTER TABLE `" + table +
+                                        "` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
