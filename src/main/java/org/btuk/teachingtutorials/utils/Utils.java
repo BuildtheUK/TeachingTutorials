@@ -34,30 +34,6 @@ public class Utils {
     }
 
     /**
-     * Creates an item stack from the parameters
-     * @param material The material
-     * @param amount The amount of the item
-     * @param displayName The name of the item
-     * @param loreString The lore of the item
-     * @return A reference to the item stack created for the given parameters
-     */
-    public static ItemStack createItem(Material material, int amount, Component displayName, Component... loreString)
-    {
-        ItemStack item;
-
-        item = new ItemStack(material);
-        item.setAmount(amount);
-
-        ItemMeta meta = item.getItemMeta();
-        meta.displayName(displayName);
-        List<Component> lore = new ArrayList<>(Arrays.asList(loreString));
-        meta.lore(lore);
-        item.setItemMeta(meta);
-
-        return item;
-    }
-
-    /**
      * Gets the player's skull of the inputted skull as an item stack and adds it to the inventory provided
      * @param inv The inventory to add the skull to
      * @param p The player to get the skull of
@@ -131,54 +107,6 @@ public class Utils {
 
         return item;
 
-    }
-
-
-    /**
-     * Returns whether a given player is in a specific group
-     * @param player The player to check the group membership of
-     * @param group The group to check whether the player is in
-     * @return Whether the given player is in the given group
-     */
-    public static boolean isPlayerInGroup(Player player, String group) {
-        return player.hasPermission("group." + group);
-    }
-
-    /**
-     * Spawns a 'British' firework at a player's location
-     * @param p The player to spawn the firework at
-     */
-    public static void spawnFireWork(Player p) {
-
-        Firework f = p.getWorld().spawn(p.getLocation(), Firework.class);
-        FireworkMeta fm = f.getFireworkMeta();
-        fm.addEffect(FireworkEffect.builder().flicker(true).trail(true).with(Type.BALL_LARGE).withColor(Color.RED).withColor(Color.BLUE).withColor(Color.WHITE).build());
-        fm.setPower(1);
-        f.setFireworkMeta(fm);
-    }
-
-    /**
-     * Removes a given item from a given slot of a given player, if it exists
-     * @param player Player to remove the item from
-     * @param slot Slot to remove the item from (1-9)
-     * @param itemStack The item to remove
-     */
-    public static void removeItemFromPlayerSlot(Player player, int slot, ItemStack itemStack) {
-        Bukkit.getLogger().info("Removing item stack from slot " + slot + " from player " + player.getName());
-        ItemStack item = player.getInventory().getItem(slot-1);
-
-        if (item != null) {
-            if (item.equals(itemStack)) {
-                player.getInventory().setItem(slot-1, null);
-                Bukkit.getLogger().info("Removed item from player " + player.getName());
-            }
-            else
-                Bukkit.getLogger().warning("The item in " + player.getName()+"'s slot "+slot +" is not equal to the one to delete");
-        }
-        else {
-            Bukkit.getLogger().warning("There is no item in slot " +slot +" for player " + player.getName());
-        }
-    }
 
     /**
      * Removes a given item from a given slot of a given player, if it exists, and provides no warning if not existing

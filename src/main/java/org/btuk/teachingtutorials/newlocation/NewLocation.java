@@ -21,7 +21,7 @@ import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.tutorialplaythrough.PlaythroughMode;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
 import org.btuk.teachingtutorials.utils.GeometricUtils;
-import org.btuk.teachingtutorials.guis.MainMenu;
+import org.btuk.teachingtutorials.userinterface.guis.MainMenu;
 import org.btuk.teachingtutorials.listeners.Falling;
 import org.btuk.teachingtutorials.listeners.PlaythroughCommandListeners;
 import org.btuk.teachingtutorials.tutorialobjects.Location;

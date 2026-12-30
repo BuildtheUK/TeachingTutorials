@@ -1,7 +1,8 @@
-package org.btuk.teachingtutorials.guis.locationcreatemenus;
+package org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -10,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LocationStep;
 import org.btuk.teachingtutorials.tutorialplaythrough.PlaythroughMode;
@@ -127,17 +128,17 @@ public class StepEditorMenu extends Gui
     public void addMenuOptions()
     {
         //Creates the menu item icons that are common to both menu designs
-        ItemStack setStartLocation = Utils.createItem(Material.COMPASS, 1,
+        ItemStack setStartLocation = ItemUtils.createItem(Material.COMPASS, 1,
                 TutorialGUIUtils.optionTitle("Set the step's start location"),
                 TutorialGUIUtils.optionLore("Set the start location to your current position and direction"));
 
-        ItemStack instructions = Utils.createItem(Material.WRITABLE_BOOK, 1,
+        ItemStack instructions = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Set the instructions"));
 
-        ItemStack teleportToStart = Utils.createItem(Material.VILLAGER_SPAWN_EGG, 1,
+        ItemStack teleportToStart = ItemUtils.createItem(Material.VILLAGER_SPAWN_EGG, 1,
                 TutorialGUIUtils.optionTitle("Teleport back to the start location of this step"));
 
-        ItemStack videoLink = Utils.createItem(Material.PAINTING, 1,
+        ItemStack videoLink = ItemUtils.createItem(Material.PAINTING, 1,
                 TutorialGUIUtils.optionTitle("Set the video tutorial link if one exists"),
                 TutorialGUIUtils.optionLore("This is specific to each location of the tutorial"));
 
@@ -168,7 +169,7 @@ public class StepEditorMenu extends Gui
             });
 
             //Set hologram coordinates to player's current location
-            ItemStack hologramLocation = Utils.createItem(Material.FILLED_MAP, 1,
+            ItemStack hologramLocation = ItemUtils.createItem(Material.FILLED_MAP, 1,
                     TutorialGUIUtils.optionTitle("Set the instructions hologram location"),
                     TutorialGUIUtils.optionLore("Set the instructions hologram to your current position"));
 
@@ -250,7 +251,7 @@ public class StepEditorMenu extends Gui
         LocationTaskEditorMenu taskEditorMenu = stepPlaythrough.getCurrentTaskEditorMenu();
         if (taskEditorMenu != null)
         {
-            setItem(22, Utils.createItem(Material.IRON_DOOR, 1, TutorialGUIUtils.optionTitle("Task Editor Menu"), TutorialGUIUtils.optionLore("Click to edit the current task")), new GuiAction() {
+            setItem(22, ItemUtils.createItem(Material.IRON_DOOR, 1, TutorialGUIUtils.optionTitle("Task Editor Menu"), TutorialGUIUtils.optionLore("Click to edit the current task")), new GuiAction() {
                 @Override
                 public void click(InventoryClickEvent event) {
                     user.mainGui = taskEditorMenu;
@@ -262,7 +263,7 @@ public class StepEditorMenu extends Gui
         //Links back to the navigator menu
         if (stepPlaythrough.getParentStage().getTutorialPlaythrough().getCurrentPlaythroughMode().equals(PlaythroughMode.EditingLocation))
         {
-            super.setItem(18, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Navigator"), TutorialGUIUtils.optionLore("Return to lesson mode")),
+            super.setItem(18, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Navigator"), TutorialGUIUtils.optionLore("Return to lesson mode")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {
@@ -277,7 +278,7 @@ public class StepEditorMenu extends Gui
         }
         else if (stepPlaythrough.getParentStage().getTutorialPlaythrough().getCurrentPlaythroughMode().equals(PlaythroughMode.CreatingLocation))
         {
-            super.setItem(18, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Navigator"), TutorialGUIUtils.optionLore("")),
+            super.setItem(18, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Navigator"), TutorialGUIUtils.optionLore("")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {
@@ -295,7 +296,7 @@ public class StepEditorMenu extends Gui
         if (stepPlaythrough.getParentStage().getTutorialPlaythrough().getCurrentPlaythroughMode().equals(PlaythroughMode.CreatingLocation)
                 && stepPlaythrough.isFinished() && this.locationStep.isOtherInformationSet(plugin.getLogger()))
         {
-            super.setItem(26, Utils.createItem(Material.EMERALD, 1, TutorialGUIUtils.optionTitle("Move on to next step"), TutorialGUIUtils.optionLore("")),
+            super.setItem(26, ItemUtils.createItem(Material.EMERALD, 1, TutorialGUIUtils.optionTitle("Move on to next step"), TutorialGUIUtils.optionLore("")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {

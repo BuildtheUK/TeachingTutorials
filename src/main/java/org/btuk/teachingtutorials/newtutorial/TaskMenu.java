@@ -2,12 +2,13 @@ package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.Task;
 import org.btuk.teachingtutorials.tutorialobjects.CommandActionType;
@@ -151,7 +152,7 @@ public class TaskMenu extends Gui
     private void addItems()
     {
         //Delete task
-        setItem(36, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Task")),
+        setItem(36, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Task")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -183,7 +184,7 @@ public class TaskMenu extends Gui
                 });
 
         //Back to group
-        setItem(44, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Group"), TutorialGUIUtils.optionLore("Back to the group menu")),
+        setItem(44, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Group"), TutorialGUIUtils.optionLore("Back to the group menu")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -203,7 +204,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.tpll))
                 tpllText = tpllText.decoration(TextDecoration.BOLD, true);
 
-        setItem(2, Utils.createItem(Material.COMPASS, 1, tpllText), new GuiAction() {
+        setItem(2, ItemUtils.createItem(Material.COMPASS, 1, tpllText), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
 
@@ -228,7 +229,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.command))
                 commandText = commandText.decoration(TextDecoration.BOLD, true);
 
-        setItem(3, Utils.createItem(Material.COMMAND_BLOCK, 1, commandText), new GuiAction() {
+        setItem(3, ItemUtils.createItem(Material.COMMAND_BLOCK, 1, commandText), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
 
@@ -253,7 +254,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.place))
                 placeText = placeText.decoration(TextDecoration.BOLD, true);
 
-        setItem(4, Utils.createItem(Material.ORANGE_CONCRETE, 1, placeText), new GuiAction() {
+        setItem(4, ItemUtils.createItem(Material.ORANGE_CONCRETE, 1, placeText), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
 
@@ -278,7 +279,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.selection))
                 selectionText = selectionText.decoration(TextDecoration.BOLD, true);
 
-        setItem(5, Utils.createItem(Material.WOODEN_AXE, 1, selectionText), new GuiAction() {
+        setItem(5, ItemUtils.createItem(Material.WOODEN_AXE, 1, selectionText), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
 
@@ -303,7 +304,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.chat))
                 chatText = chatText.decoration(TextDecoration.BOLD, true);
 
-        setItem(6, Utils.createItem(Material.OAK_SIGN, 1, chatText), new GuiAction() {
+        setItem(6, ItemUtils.createItem(Material.OAK_SIGN, 1, chatText), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
 
@@ -329,7 +330,7 @@ public class TaskMenu extends Gui
             if (task.getType().equals(FundamentalTaskType.tpll))
             {
                 //Acceptable distance
-                setItem(21, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Acceptable Distance"), TutorialGUIUtils.optionLore("The maximum acceptable distance")),
+                setItem(21, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Acceptable Distance"), TutorialGUIUtils.optionLore("The maximum acceptable distance")),
                         new GuiAction() {
                             @Override
                             public void click(InventoryClickEvent event) {
@@ -339,7 +340,7 @@ public class TaskMenu extends Gui
                         });
 
                 //Perfect distance
-                setItem(23, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Perfect Distance"),
+                setItem(23, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Perfect Distance"),
                                 TutorialGUIUtils.optionLore("The maximum distance"), TutorialGUIUtils.optionLore("for a perfect score & message")),
                         new GuiAction() {
                             @Override
@@ -360,7 +361,7 @@ public class TaskMenu extends Gui
                     if (task.getCommandActionType().equals(CommandActionType.none))
                         noneText = noneText.decoration(TextDecoration.BOLD, true);
 
-                setItem(20, Utils.createItem(Material.BARRIER, 1, noneText, TutorialGUIUtils.optionLore("Command will do nothing")), new GuiAction() {
+                setItem(20, ItemUtils.createItem(Material.BARRIER, 1, noneText, TutorialGUIUtils.optionLore("Command will do nothing")), new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
                         if (task.getCommandActionType() != null)
@@ -385,7 +386,7 @@ public class TaskMenu extends Gui
                     if (task.getCommandActionType().equals(CommandActionType.virtualBlocks))
                         virtualBlocksText = virtualBlocksText.decoration(TextDecoration.BOLD, true);
 
-                setItem(22, Utils.createItem(Material.ORANGE_CONCRETE, 1, virtualBlocksText, TutorialGUIUtils.optionLore("Command is a WorldEdit world change command")),                 new GuiAction() {
+                setItem(22, ItemUtils.createItem(Material.ORANGE_CONCRETE, 1, virtualBlocksText, TutorialGUIUtils.optionLore("Command is a WorldEdit world change command")),                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
                         if (task.getCommandActionType() != null)
@@ -410,7 +411,7 @@ public class TaskMenu extends Gui
                     if (task.getCommandActionType().equals(CommandActionType.full))
                         fullText = fullText.decoration(TextDecoration.BOLD, true);
 
-                setItem(24, Utils.createItem(Material.COMMAND_BLOCK, 1, fullText, TutorialGUIUtils.optionLore("Command will actually be performed")), new GuiAction() {
+                setItem(24, ItemUtils.createItem(Material.COMMAND_BLOCK, 1, fullText, TutorialGUIUtils.optionLore("Command will actually be performed")), new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
 

@@ -1,4 +1,4 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

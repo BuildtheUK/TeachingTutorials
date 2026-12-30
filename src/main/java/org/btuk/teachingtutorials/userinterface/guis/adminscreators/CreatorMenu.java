@@ -1,13 +1,14 @@
-package org.btuk.teachingtutorials.guis.adminscreators;
+package org.btuk.teachingtutorials.userinterface.guis.adminscreators;
 
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.MainMenu;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.MainMenu;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.newtutorial.TutorialCreationSession;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.User;
@@ -52,17 +53,17 @@ public class CreatorMenu extends Gui
     private void addMenuOptions()
     {
         //Creates the menu item icons that are common to both menu designs
-        ItemStack setCompulsory = Utils.createItem(Material.IRON_DOOR, 1,
+        ItemStack setCompulsory = ItemUtils.createItem(Material.IRON_DOOR, 1,
                 TutorialGUIUtils.optionTitle("Set Compulsory Tutorial"),
                 TutorialGUIUtils.optionLore("Admins only"));
 
-        ItemStack myTutorials = Utils.createItem(Material.BOOKSHELF, 1,
+        ItemStack myTutorials = ItemUtils.createItem(Material.BOOKSHELF, 1,
                 TutorialGUIUtils.optionTitle("My Tutorials"),
                 TutorialGUIUtils.optionLore("- View the tutorials you have created"),
                 TutorialGUIUtils.optionLore("- Add locations"),
                 TutorialGUIUtils.optionLore("- Set a tutorial as in use or not in use"));
 
-        ItemStack createTutorial = Utils.createItem(Material.WRITABLE_BOOK, 1,
+        ItemStack createTutorial = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Create a new Tutorial"),
                 TutorialGUIUtils.optionLore("Create a new tutorial in game"));
 
@@ -117,7 +118,7 @@ public class CreatorMenu extends Gui
         });
 
         //Adds the back item
-        setItem(27 - 1, Utils.createItem(Material.SPRUCE_DOOR, 1,
+        setItem(27 - 1, ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                         TutorialGUIUtils.backButton("Back to main menu")),
                 new GuiAction() {
             @Override

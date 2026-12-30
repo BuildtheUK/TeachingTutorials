@@ -1,23 +1,22 @@
-package org.btuk.teachingtutorials.guis.adminscreators;
+package org.btuk.teachingtutorials.userinterface.guis.adminscreators;
 
 import org.btuk.minecraft.gui.GuiAction;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.btuk.teachingtutorials.utils.Display;
 import org.btuk.teachingtutorials.utils.GeometricUtils;
 import org.btuk.teachingtutorials.utils.User;
-import org.btuk.teachingtutorials.utils.Utils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.Gui;
-import org.btuk.teachingtutorials.guis.LessonContinueConfirmer;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.LessonContinueConfirmer;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LessonObject;
 import org.btuk.teachingtutorials.tutorialobjects.Location;
 import org.btuk.teachingtutorials.tutorialplaythrough.Lesson;
-import org.btuk.teachingtutorials.utils.*;
 
 public class LocationManageMenu extends Gui
 {
@@ -95,10 +94,10 @@ public class LocationManageMenu extends Gui
         //Toggle in use
         ItemStack inUseIcon;
         if (location.isInUse())
-            inUseIcon = Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("In Use"),
+            inUseIcon = ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("In Use"),
                     TutorialGUIUtils.optionLore("Click click to remove from use"));
         else
-            inUseIcon = Utils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Not In Use"),
+            inUseIcon = ItemUtils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Not In Use"),
                     TutorialGUIUtils.optionLore("Click to set in use"));
 
         super.setItem(10, inUseIcon, new GuiAction() {
@@ -110,7 +109,7 @@ public class LocationManageMenu extends Gui
         });
 
         //Teleport to location
-        super.setItem(12, Utils.createItem(Material.MAP, 1, TutorialGUIUtils.optionTitle("Teleport to Location")), new GuiAction() {
+        super.setItem(12, ItemUtils.createItem(Material.MAP, 1, TutorialGUIUtils.optionTitle("Teleport to Location")), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
                 double[] startCoordinates = Location.getStartCoordinatesOfLocation(plugin.getDBConnection(), plugin.getLogger(), location.getLocationID());
@@ -131,7 +130,7 @@ public class LocationManageMenu extends Gui
 
 
         //Start lesson with this location
-        super.setItem(14, Utils.createItem(Material.LECTERN, 1, TutorialGUIUtils.optionTitle("Start Lesson"), TutorialGUIUtils.optionLore("Start a lesson with this location")), new GuiAction() {
+        super.setItem(14, ItemUtils.createItem(Material.LECTERN, 1, TutorialGUIUtils.optionTitle("Start Lesson"), TutorialGUIUtils.optionLore("Start a lesson with this location")), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
                 startTutorial(location);
@@ -139,7 +138,7 @@ public class LocationManageMenu extends Gui
         });
 
         //Change name
-        ItemStack changeName = Utils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Change Location Name"),
+        ItemStack changeName = ItemUtils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Change Location Name"),
                 TutorialGUIUtils.optionLore("Update the name of this location"));
         super.setItem(16, changeName, new GuiAction() {
             @Override
@@ -150,7 +149,7 @@ public class LocationManageMenu extends Gui
         });
 
         //Back
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to tutorial locations menu"));
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to tutorial locations menu"));
         setItem(26, back, new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {

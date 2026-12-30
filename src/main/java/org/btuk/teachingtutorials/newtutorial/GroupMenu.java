@@ -1,13 +1,14 @@
 package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Group;
 import org.btuk.teachingtutorials.tutorialobjects.Task;
 import org.btuk.teachingtutorials.utils.User;
@@ -52,7 +53,7 @@ public class GroupMenu extends Gui
         this.iPages = (group.tasks.size()/36)+1;
         this.iPage = 1;
 
-        information = Utils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
+        information = ItemUtils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
         BookMeta bookMeta = (BookMeta) information.getItemMeta();
         bookMeta.addPages(Component.text("" +
                 "Tasks are the fundamental building blocks of all tutorials.\n" +
@@ -68,7 +69,7 @@ public class GroupMenu extends Gui
     private void addItems()
     {
         //Delete group
-        setItem(2, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Group"),
+        setItem(2, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Group"),
                         TutorialGUIUtils.optionLore("Delete group and all child tasks")),
                 new GuiAction() {
                     @Override
@@ -93,7 +94,7 @@ public class GroupMenu extends Gui
                 });
 
         //Back to step
-        setItem(6, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Groups"), TutorialGUIUtils.optionLore("Back to the list of groups")),
+        setItem(6, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Groups"), TutorialGUIUtils.optionLore("Back to the list of groups")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -106,7 +107,7 @@ public class GroupMenu extends Gui
                 });
 
         //Task information
-        setItem(4, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
+        setItem(4, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
                         TutorialGUIUtils.optionLore("Information about tasks")),
                 new GuiAction() {
                     @Override
@@ -170,17 +171,17 @@ public class GroupMenu extends Gui
 
             switch (group.tasks.get(i).getType())
             {
-                case tpll -> taskIcon = Utils.createItem(material, 1,
+                case tpll -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Tpll Task"));
-                case command -> taskIcon = Utils.createItem(material, 1,
+                case command -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Command Task"));
-                case place -> taskIcon = Utils.createItem(material, 1,
+                case place -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Place Task"));
-                case selection -> taskIcon = Utils.createItem(material, 1,
+                case selection -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Selection Task"));
-                case chat -> taskIcon = Utils.createItem(material, 1,
+                case chat -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Chat Task"));
-                case null, default -> taskIcon = Utils.createItem(material, 1,
+                case null, default -> taskIcon = ItemUtils.createItem(material, 1,
                         TutorialGUIUtils.optionTitle("Task"));
             }
 
@@ -202,7 +203,7 @@ public class GroupMenu extends Gui
             int iLocationOfAdd = iOrder-iStart+18;
 
             super.setItem(iLocationOfAdd,
-                    Utils.createItem(Material.WRITABLE_BOOK, 1,
+                    ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                             TutorialGUIUtils.optionTitle("Add Task"),
                             TutorialGUIUtils.optionLore("Click to add another task")),
                     new GuiAction() {

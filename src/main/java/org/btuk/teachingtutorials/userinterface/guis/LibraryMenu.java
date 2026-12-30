@@ -1,8 +1,9 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -93,7 +94,7 @@ public class LibraryMenu extends Gui
         //Indicates that there are no tutorials in the system
         if (iTutorials == 0)
         {
-            ItemStack noTutorials = Utils.createItem(Material.BARRIER, 1,
+            ItemStack noTutorials = ItemUtils.createItem(Material.BARRIER, 1,
                     TutorialGUIUtils.optionTitle("There are no tutorials available to play currently"),
                     TutorialGUIUtils.optionLore("Ask a server admin to get some created"));
             inventory.setItem(5-1, noTutorials);
@@ -104,14 +105,14 @@ public class LibraryMenu extends Gui
         ItemStack tutorial;
         for (i = 0 ; i < iTutorials ; i++)
         {
-            tutorial = Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+            tutorial = ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                     TutorialGUIUtils.optionTitle(tutorials[i].getTutorialName()).decoration(TextDecoration.BOLD, true),
                     TutorialGUIUtils.optionLore("Tutor - " +Bukkit.getOfflinePlayer(tutorials[i].getUUIDOfAuthor()).getName()));
             inventory.setItem(i, tutorial);
         }
 
         //Adds a back button
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to main menu"));
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to main menu"));
         inventory.setItem((iRows * 9) - 1, back);
 
         toReturn.setContents(inventory.getContents());

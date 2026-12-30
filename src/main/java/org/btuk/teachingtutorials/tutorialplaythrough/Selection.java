@@ -16,7 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.locationcreatemenus.LocationTaskEditorMenu;
+import org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus.LocationTaskEditorMenu;
 import org.btuk.teachingtutorials.tutorialobjects.Task;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.utils.Display;

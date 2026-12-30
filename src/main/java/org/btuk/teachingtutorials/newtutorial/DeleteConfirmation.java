@@ -1,11 +1,12 @@
 package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.TextComponent;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.btuk.minecraft.gui.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.utils.Utils;
 
 /**
@@ -39,7 +40,7 @@ class DeleteConfirmation extends Gui
 
     private void addItems()
     {
-        this.setItem(11, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Confirm delete"), confirmLore),
+        this.setItem(11, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Confirm delete"), confirmLore),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -48,7 +49,7 @@ class DeleteConfirmation extends Gui
                     }
                 });
 
-        this.setItem(15, Utils.createItem(Material.LECTERN, 1, TutorialGUIUtils.optionTitle("Cancel"), cancelLore),
+        this.setItem(15, ItemUtils.createItem(Material.LECTERN, 1, TutorialGUIUtils.optionTitle("Cancel"), cancelLore),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {

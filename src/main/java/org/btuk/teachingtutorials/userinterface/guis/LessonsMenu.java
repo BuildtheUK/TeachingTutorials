@@ -1,6 +1,7 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.gui.*;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -59,7 +60,7 @@ public class LessonsMenu extends Gui
         //Indicates that there are no unfinished lessons
         if (lessons.length == 0)
         {
-            ItemStack noTutorials = Utils.createItem(Material.BARRIER, 1,
+            ItemStack noTutorials = ItemUtils.createItem(Material.BARRIER, 1,
                     TutorialGUIUtils.optionTitle("You have no unfinished lessons!"));
             setItem(5-1, noTutorials);
         }
@@ -71,7 +72,7 @@ public class LessonsMenu extends Gui
         {
             int finalI = i;
 
-            ItemStack lesson = Utils.createItem(Material.WRITABLE_BOOK, 1,
+            ItemStack lesson = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                     TutorialGUIUtils.optionTitle(lessons[i].getTutorial().getTutorialName()),
                     TutorialGUIUtils.optionLore(lessons[i].getLocation().getLocationName()));
 
@@ -120,7 +121,7 @@ public class LessonsMenu extends Gui
 
 
         //Back button
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1,
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                 TutorialGUIUtils.optionTitle("Back"));
         super.setItem(49, back, new GuiAction() {
             @Override

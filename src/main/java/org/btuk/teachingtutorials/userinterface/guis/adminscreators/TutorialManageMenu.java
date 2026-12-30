@@ -1,12 +1,13 @@
-package org.btuk.teachingtutorials.guis.adminscreators;
+package org.btuk.teachingtutorials.userinterface.guis.adminscreators;
 
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.newlocation.NewLocation;
 import org.btuk.teachingtutorials.tutorialobjects.Location;
@@ -98,10 +99,10 @@ public class TutorialManageMenu extends Gui
         //Toggle in use
         ItemStack inUseIcon;
         if (tutorial.isInUse())
-            inUseIcon = Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("In Use"),
+            inUseIcon = ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("In Use"),
                     TutorialGUIUtils.optionLore("Click click to remove from use"));
         else
-            inUseIcon = Utils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Not In Use"),
+            inUseIcon = ItemUtils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Not In Use"),
                     TutorialGUIUtils.optionLore("Click to set in use"));
 
         super.setItem(10, inUseIcon, new GuiAction() {
@@ -115,7 +116,7 @@ public class TutorialManageMenu extends Gui
         });
 
         //Manage Locations
-        ItemStack locationsIcon = Utils.createItem(Material.BOOKSHELF, 1, TutorialGUIUtils.optionTitle("Manage Locations"),
+        ItemStack locationsIcon = ItemUtils.createItem(Material.BOOKSHELF, 1, TutorialGUIUtils.optionTitle("Manage Locations"),
                 TutorialGUIUtils.optionLore("Click to manage the locations of this tutorial"));
         super.setItem(12, locationsIcon, new GuiAction() {
             @Override
@@ -130,7 +131,7 @@ public class TutorialManageMenu extends Gui
 
 
         //New Location
-        ItemStack newLocation = Utils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Create Location"),
+        ItemStack newLocation = ItemUtils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Create Location"),
                 TutorialGUIUtils.optionLore("Create a new location for this tutorial"));
         super.setItem(14, newLocation, new GuiAction() {
             @Override
@@ -156,7 +157,7 @@ public class TutorialManageMenu extends Gui
         });
 
         //Change name
-        ItemStack changeName = Utils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Change Tutorial Name"),
+        ItemStack changeName = ItemUtils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Change Tutorial Name"),
                 TutorialGUIUtils.optionLore("Update the name of this tutorial"));
         super.setItem(16, changeName, new GuiAction() {
             @Override
@@ -167,7 +168,7 @@ public class TutorialManageMenu extends Gui
         });
 
         //Back
-        ItemStack backButton = Utils.createItem(Material.SPRUCE_DOOR, 1,
+        ItemStack backButton = ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                 TutorialGUIUtils.backButton("Back to creator tutorials menu"));
 
         super.setItem(26, backButton, new GuiAction() {

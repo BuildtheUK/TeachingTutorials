@@ -7,7 +7,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.MainMenu;
+import org.btuk.teachingtutorials.userinterface.guis.MainMenu;
 import org.btuk.teachingtutorials.utils.User;
 
 /**
