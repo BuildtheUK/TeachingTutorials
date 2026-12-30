@@ -5,10 +5,10 @@ import net.luckperms.api.context.ImmutableContextSet;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.track.Track;
+import org.btuk.minecraft.config.PluginConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.utils.plugins.Luckperms;
@@ -32,9 +32,9 @@ public class TutorialsPromotionService implements PromotionService {
     public void promote(Player player)
     {
         //Retrieves the relevant information from config
-        FileConfiguration config = plugin.getConfig();
-        String szCompulsoryTutorialPromotionType = config.getString("Compulsory_Tutorial.Promotion_Type");
-        String szRankNew = config.getString("Compulsory_Tutorial.RankNew");
+        PluginConfig config = plugin.getMainConfig();
+        String szCompulsoryTutorialPromotionType = config.get("Compulsory_Tutorial.Promotion_Type", String.class);
+        String szRankNew = config.get("Compulsory_Tutorial.RankNew", String.class);
 
         //Gets a local reference to the console sender
         ConsoleCommandSender console = Bukkit.getServer().getConsoleSender();
@@ -46,7 +46,7 @@ public class TutorialsPromotionService implements PromotionService {
                 break;
             case "track":
                 //Deals with a promotion on a track
-                String szTrack = config.getString("Compulsory_Tutorial.Track");
+                String szTrack = config.get("Compulsory_Tutorial.Track", String.class);
                 trackPromotion(player, szTrack, szRankNew);
                 break;
             case "rank":
@@ -62,7 +62,7 @@ public class TutorialsPromotionService implements PromotionService {
                 // Manually exchanges two ranks
                 plugin.getLogger().log(Level.INFO, "Performing a 'manual promote' for " + player.getName());
 
-                String szRankOld = config.getString("Compulsory_Tutorial.RankOld");
+                String szRankOld = config.get("Compulsory_Tutorial.RankOld", String.class);
                 if (szRankOld == null) {
                     plugin.getLogger().log(Level.SEVERE, "Cannot perform manual promotion. The old role was not specified.");
                     return;

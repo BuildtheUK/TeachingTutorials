@@ -1,6 +1,6 @@
 package org.btuk.teachingtutorials.guis.locationcreatemenus;
 
-import net.bteuk.minecraft.gui.GuiAction;
+import org.btuk.minecraft.gui.GuiAction;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -9,7 +9,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
-import net.bteuk.minecraft.texteditorbooks.*;
+import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.tutorialplaythrough.PlaythroughTask;
 import org.btuk.teachingtutorials.utils.Display;

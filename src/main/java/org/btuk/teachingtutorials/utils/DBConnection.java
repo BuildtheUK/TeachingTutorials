@@ -3,8 +3,8 @@ package org.btuk.teachingtutorials.utils;
 import java.sql.*;
 import java.util.logging.Level;
 
+import org.btuk.minecraft.config.PluginConfig;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 
 /**
  * Represents a database connection
@@ -59,13 +59,13 @@ public class DBConnection
      * Loads the database connection information from the config
      * @param config A reference to the config of the TeachingTutorials plugin
      */
-    public void mysqlSetup(FileConfiguration config)
+    public void mysqlSetup(PluginConfig config)
     {
-        this.HOST = config.getString("MySQL_Database_Information.host");
-        this.PORT = config.getInt("MySQL_Database_Information.port");
-        this.Database = config.getString("MySQL_Database_Information.database");
-        this.USER = config.getString("MySQL_Database_Information.username");
-        this.PASSWORD = config.getString("MySQL_Database_Information.password");
+        this.HOST = config.get("MySQL_Database_Information.host", String.class);
+        this.PORT = config.get("MySQL_Database_Information.port", Integer.class);
+        this.Database = config.get("MySQL_Database_Information.database", String.class);
+        this.USER = config.get("MySQL_Database_Information.username", String.class);
+        this.PASSWORD = config.get("MySQL_Database_Information.password", String.class);
 
         this.DB_CON = "jdbc:mysql://" + this.HOST + ":"
                 + this.PORT + "/" + this.Database + "?&useSSL=false&";

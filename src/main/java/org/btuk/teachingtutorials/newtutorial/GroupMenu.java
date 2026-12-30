@@ -6,7 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Group;
 import org.btuk.teachingtutorials.tutorialobjects.Task;

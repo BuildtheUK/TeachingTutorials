@@ -2,7 +2,7 @@ name: TeachingTutorials
 version: '${project.version}'
 main: org.btuk.teachingtutorials.TeachingTutorials
 description: Provides a system for prospective builders of the Build the Earth project and related projects to learn skills
-api-version: 1.18
+api-version: 1.20
 author: George112n
 database: true
 commands:

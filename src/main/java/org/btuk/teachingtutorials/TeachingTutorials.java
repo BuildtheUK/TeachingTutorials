@@ -1,9 +1,19 @@
 package org.btuk.teachingtutorials;
 
 import lombok.Getter;
-import net.bteuk.minecraft.gui.*;
-import net.bteuk.minecraft.misc.PlayerUtils;
 import net.bteuk.teachingtutorials.services.PromotionService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.btuk.minecraft.commands.CommandManager;
+import org.btuk.minecraft.commands.ReloadCommand;
+import org.btuk.minecraft.config.FieldMigration;
+import org.btuk.minecraft.gui.GuiListener;
+import org.btuk.minecraft.gui.GuiManager;
+import org.btuk.minecraft.misc.ComponentUtils;
+import org.btuk.minecraft.misc.PlayerUtils;
+import org.btuk.minecraft.plugin.ReloadablePlugin;
+import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
 import org.btuk.teachingtutorials.utils.*;
@@ -19,20 +29,15 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.btuk.teachingtutorials.commands.Blockspy;
 import org.btuk.teachingtutorials.commands.PlayersPlayingTutorialsCompleter;
 import org.btuk.teachingtutorials.guis.Event;
 import org.btuk.teachingtutorials.guis.MainMenu;
 import org.btuk.teachingtutorials.services.TutorialsPromotionService;
-import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.FundamentalTaskType;
-import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
 import org.btuk.teachingtutorials.listeners.GlobalPlayerCommandProcess;
-import org.btuk.teachingtutorials.tutorialplaythrough.*;
-import org.btuk.teachingtutorials.utils.*;
-import org.btuk.teachingtutorials.utils.plugins.WorldEditImplementation;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -45,16 +50,13 @@ import java.util.logging.Level;
 /**
  * The main class of the TeachingTutorials plugin
  */
-public class TeachingTutorials extends JavaPlugin
+public class TeachingTutorials extends ReloadablePlugin
 {
-    /** A reference to the config of the main instance plugin */
-    private static FileConfiguration config;
-
     /** A connection to the database */
     private DBConnection dbConnection;
 
     /** An item stack for the menu opener icon */
-    public static ItemStack menu;
+    private static ItemStack menu;
 
     /** The gui manager */
     @Getter
@@ -80,140 +82,92 @@ public class TeachingTutorials extends JavaPlugin
     @Getter
     private Stack<VirtualBlockGroup<org.bukkit.Location, BlockData>> virtualBlockGroups;
 
-    /** Identifies which world edit is being used */
-    public WorldEditImplementation worldEditImplementation;
-
     /** Stores how many calculations have been attempted since a success */
     public int iFailedCalculations;
 
     /** Service to promote players after completing the compulsory tutorial */
     private PromotionService promotionService;
 
-    /**
-     * Performs all of the startup logic for this plugin
-     */
+    private int learningMenuInventoryTaskID;
+    private int eventCheckTaskID;
+    private int virtualBlocksRefresherTaskID;
+    private int calculationEventsScheduleTaskID;
+    private int worldResetterScheduleTaskID;
+    private PlayerInteract invItemInteractListener;
+
+    protected TeachingTutorials() {
+        super(mainConfigFieldMigrations());
+    }
+
+    // OnEnable is called by the bukkit plugin loader.
+    // This performs common startup logic. Including adding the default config.yml config, and adding the /reload command.
+
     @Override
-    public void onEnable()
-    {
-        //Set the static instance of the config to the config of this instance
-        TeachingTutorials.config = this.getConfig();
-        saveDefaultConfig();
-
-        if (!config.getBoolean("Enabled"))
-        {
-            getLogger().warning("Teaching Tutorials is disabled, enable in config");
-            this.setEnabled(false);
-            return;
-        }
-
-        //-------------------------------------------------------------------------
-        //----------------------------------MySQL----------------------------------
-        //-------------------------------------------------------------------------
-        //Initiate the DB connection object and attempt set up from config and connect
-        dbConnection = new DBConnection();
-        dbConnection.mysqlSetup(this.getConfig());
-
-        //Test whether database connected
-        if (dbConnection.connect())
-        {
-            getLogger().log(Level.INFO, ChatColor.GREEN + "MySQL database connected");
-
-            //Creates the tables of the database
-            createTables();
-        }
-        else
-        {
-            getLogger().warning("MySQL database connection failed, disabling plugin");
-            this.setEnabled(false);
-            return;
-        }
-
-        //Checks the existence of the soft dependencies
-        if (!Bukkit.getPluginManager().isPluginEnabled("DecentHolograms"))
-        {
-            getLogger().severe("*** DecentHolograms is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        if (!Bukkit.getPluginManager().isPluginEnabled("Multiverse-Core"))
-        {
-            getLogger().severe("*** Multiverse-Core is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        if (!Bukkit.getPluginManager().isPluginEnabled("WorldGuard"))
-        {
-            getLogger().severe("*** WorldGuard is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-
-        if (Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit"))
-        {
-            worldEditImplementation = WorldEditImplementation.FAWE;
-            getLogger().info("WorldEdit implementation detected as FAWE");
-        }
-        else if (Bukkit.getPluginManager().isPluginEnabled("WorldEdit"))
-        {
-            worldEditImplementation = WorldEditImplementation.WorldEdit;
-            getLogger().severe("WorldEdit implementation detected as WorldEdit (not FAWE). Please change to FAWE to continue.");
-            getLogger().severe("Contact the authors of the plugin for support");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-        else
-        {
-            worldEditImplementation = WorldEditImplementation.NONE;
-            getLogger().severe("*** No type of WorldEdit is loaded on the server. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
-        }
-
-        //Initialise the arrays
-        players = new ArrayList<>();
-        activePlaythroughs = new ArrayList<>();
-        virtualBlockGroups = new Stack<>();
-
-        //----------------------------------------
-        //-----------Load New Tutorials-----------
-        //----------------------------------------
-
-        //Makes the new tutorials folder if it doesn't already exist
-        String szFolder = getDataFolder().getAbsolutePath()+"/NewTutorials";
-        File folder = new File(szFolder);
-        if (!folder.exists())
-        {
-            folder.mkdir();
-        }
-
-        //Makes the tutorial archive folder if it doesn't already exist
-        String szArchiveFolder = getDataFolder().getAbsolutePath()+"/TutorialArchives";
-        File archiveFolder = new File(szArchiveFolder);
-        if (!archiveFolder.exists())
-        {
-            archiveFolder.mkdir();
-        }
-
-        //Goes through the folder and if files are found, load them into the database
-        //Folder is sent as it is needed
-//        int iNumFiles = folder.list().length;
-
-        // This will break when file moving is fixed. Solution could be to create a local array of all the files then iterate through in a for loop
-        for (int i = 0 ; i < folder.list().length ; i++)
-        {
-            File file = folder.listFiles()[i];
-            if (!file.isDirectory())
-            {
-                getLogger().log(Level.INFO, ChatColor.AQUA +"Loading new tutorial file: "+file.getName());
-                interpretNewTutorial(file);
+    protected ReloadCommand getReloadCommand() {
+        return new ReloadCommand(this) {
+            @Override
+            protected String getPluginName() {
+                return "TeachingTutorials";
             }
-        }
 
+            @Override
+            protected String getReloadPermission() {
+                return "TeachingTutorials.Admin";
+            }
+
+            @Override
+            protected void handleArgs(io.papermc.paper.command.brigadier.CommandSourceStack commandSourceStack, String[] args) {
+
+            }
+        };
+    }
+
+    @Override
+    public void reload() {
+        // Reload main config
+        super.reload();
+        getComponentLogger().info(ComponentUtils.success("The plugin configuration has been reloaded."));
+
+        unloadReloadableModules();
+
+        loadReloadableModules();
+    }
+
+    /**
+     * Unloads the modules which are reloadable
+     */
+    private void unloadReloadableModules()
+    {
+        // Unload learning menu opener icon
+        PlayerUtils.protectedItems.remove(menu);
+        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
+        {
+            for (Player player : Bukkit.getOnlinePlayers())
+                Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
+
+            invItemInteractListener.unregister();
+            getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
+        }
+        menu = null;
+
+        // Unload event checker
+        getServer().getScheduler().cancelTask(eventCheckTaskID);
+
+        // Unload virtual blocks refresher
+        getServer().getScheduler().cancelTask(virtualBlocksRefresherTaskID);
+
+        // Unload calculation events schedule
+        getServer().getScheduler().cancelTask(calculationEventsScheduleTaskID);
+
+        // Unload world resetter schedule
+        getServer().getScheduler().cancelTask(worldResetterScheduleTaskID);
+    }
+
+    /**
+     * Loads the modules which are reloadable
+     */
+    private void loadReloadableModules()
+    {
         //------------------------------------------------
         //-------------- Create menu opener --------------
         //------------------------------------------------
@@ -221,18 +175,20 @@ public class TeachingTutorials extends JavaPlugin
         //Initiates the menu item as an emerald with "Learning Menu" name
         menu = new ItemStack(Material.EMERALD);
         ItemMeta meta = menu.getItemMeta();
-        meta.setDisplayName(ChatColor.GREEN + "" + ChatColor.BOLD + "Learning Menu");
+        meta.displayName(Component.text("Learning Menu", NamedTextColor.GREEN)
+                .decoration(TextDecoration.ITALIC, false)
+                .decoration(TextDecoration.BOLD, true));
         menu.setItemMeta(meta);
 
         PlayerUtils.protectedItems.add(menu);
 
         //Gets the slot index where the menu should be placed
-        iLearningMenuSlot = config.getInt("Learning_Menu_Slot", 0);
+        iLearningMenuSlot = this.getMainConfig().get("Learning_Menu_Slot", Integer.class);
 
         if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
         {
             //Repeating schedule - updates the learning menu slot to make sure all player always have the learning menu icon
-            this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
+            learningMenuInventoryTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
                 public void run()
                 {
                     //Stores the item in the slot where the learning menu ought to be
@@ -260,41 +216,16 @@ public class TeachingTutorials extends JavaPlugin
                         }
                     }
                 }
-            }, 0L, config.getLong("Menu_Icon_Refresh_Period"));
-        }
+            }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
 
-        //-----------------------------------------------
-        //--------- Initialises the Gui Manager ---------
-        //-----------------------------------------------
-        tutGuiManager = new GuiManager();
-
-        //---------------------------------------
-        //------------ Adds Commands ------------
-        //---------------------------------------
-        getCommand("blockspy").setTabCompleter(new PlayersPlayingTutorialsCompleter(this));
-        getCommand("blockspy").setExecutor(new Blockspy(this));
-
-        //---------------------------------------
-        //------------ Enable Services ----------
-        //---------------------------------------
-        ServicesManager servicesManager = this.getServer().getServicesManager();
-        // Register backup promotion service.
-        servicesManager.register(PromotionService.class, new TutorialsPromotionService(this), this, ServicePriority.Lowest);
-        RegisteredServiceProvider<PromotionService> registeredPromotionService = servicesManager.getRegistration(PromotionService.class);
-        if (registeredPromotionService != null) {
-            promotionService = registeredPromotionService.getProvider();
-            getLogger().info(String.format("Loaded promotion service: %s", promotionService.getDescription()));
-        } else {
-            getLogger().severe("*** Promotion service was not loaded. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            this.setEnabled(false);
-            return;
+            // Load menu listener
+            invItemInteractListener = new PlayerInteract(this, menu);
         }
 
         //---------------------------------------
         //----------Sets up event check----------
         //---------------------------------------
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+        eventCheckTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
             public void run()
             {
                 //Deal with external events in the DB
@@ -323,16 +254,16 @@ public class TeachingTutorials extends JavaPlugin
                         event.remove(dbConnection, getLogger());
                     }
                     //else
-                        //Do nothing, they may still be in server transport
+                    //Do nothing, they may still be in server transport
                 }
             }
-        }, 0L, config.getLong("Events_Check_Period"));
+        }, 0L, this.getMainConfig().get("Events_Check_Period", Integer.class));
 
 
         //----------------------------------------
         //--------Refreshes virtual blocks--------
         //----------------------------------------
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        virtualBlocksRefresherTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
         {
             //Declares the temporary list object
             VirtualBlockGroup<Location, BlockData> virtualBlockGroup;
@@ -347,14 +278,14 @@ public class TeachingTutorials extends JavaPlugin
                 //Calls for the blocks to be displayed. This will only action if the group is not stale.
                 virtualBlockGroup.displayBlocks();
             }
-        }, 0, config.getLong("Virtual_Block_Refresh"));
+        }, 0, this.getMainConfig().get("Virtual_Block_Refresh", Integer.class));
 
 
         //-----------------------------------------
         //------ Performs calculation events ------
         //-----------------------------------------
         iFailedCalculations = 0;
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        calculationEventsScheduleTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
         {
             if (!WorldEdit.isCurrentCalculationOngoing())
             {
@@ -383,7 +314,7 @@ public class TeachingTutorials extends JavaPlugin
         //Resets the world on a timer - when in a calculation, goes through all active virtual blocks and resets the
         // world back to the state in which it was before the virtual blocks were added, then redisplays the virtual
         // blocks to the viewers
-        this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
+        worldResetterScheduleTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, () ->
         {
             //Run the resetting
             Bukkit.getScheduler().runTask(TeachingTutorials.this, new Runnable() {
@@ -433,17 +364,140 @@ public class TeachingTutorials extends JavaPlugin
                     }
                 }
             });
-        }, 1, config.getLong("World_Reset_Period"));
+        }, 1, this.getMainConfig().get("World_Reset_Period", Integer.class));
+    }
+
+
+    /**
+     * Performs all of the startup logic for this plugin
+     */
+    @Override
+    protected void startPlugin(CommandManager commandManager)
+    {
+        if (!getMainConfig().get("Enabled", Boolean.class))
+        {
+            getLogger().warning("Teaching Tutorials is disabled, enable in config");
+            this.setEnabled(false);
+            return;
+        }
+
+        //-------------------------------------------------------------------------
+        //----------------------------------MySQL----------------------------------
+        //-------------------------------------------------------------------------
+        //Initiate the DB connection object and attempt set up from config and connect
+        dbConnection = new DBConnection();
+        dbConnection.mysqlSetup(getMainConfig());
+
+        //Test whether database connected
+        if (dbConnection.connect())
+        {
+            getLogger().log(Level.INFO, ChatColor.GREEN + "MySQL database connected");
+
+            //Creates the tables of the database
+            createTables();
+        }
+        else
+        {
+            getLogger().warning("MySQL database connection failed, disabling plugin");
+            this.setEnabled(false);
+            return;
+        }
+
+        boolean bDependenciesPresent = false;
+
+        //Checks the existence of the soft dependencies
+        bDependenciesPresent = isPluginEnabled("DecentHolograms");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("Multiverse-Core");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("WorldGuard");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("FastAsyncWorldEdit");
+        bDependenciesPresent = bDependenciesPresent & isPluginEnabled("VoidGen");
+
+        if (!bDependenciesPresent)
+        {
+            getLogger().severe("*** The named dependencies are missing. This plugin will be disabled. ***");
+            this.setEnabled(false);
+            return;
+        }
+
+        //Initialise the arrays
+        players = new ArrayList<>();
+        activePlaythroughs = new ArrayList<>();
+        virtualBlockGroups = new Stack<>();
+
+        //----------------------------------------
+        //-----------Load New Tutorials-----------
+        //----------------------------------------
+
+        //Makes the new tutorials folder if it doesn't already exist
+        String szFolder = getDataFolder().getAbsolutePath()+"/NewTutorials";
+        File folder = new File(szFolder);
+        if (!folder.exists())
+        {
+            folder.mkdir();
+        }
+
+        //Makes the tutorial archive folder if it doesn't already exist
+        String szArchiveFolder = getDataFolder().getAbsolutePath()+"/TutorialArchives";
+        File archiveFolder = new File(szArchiveFolder);
+        if (!archiveFolder.exists())
+        {
+            archiveFolder.mkdir();
+        }
+
+        //Goes through the folder and if files are found, load them into the database
+        //Folder is sent as it is needed
+//        int iNumFiles = folder.list().length;
+
+        // This will break when file moving is fixed. Solution could be to create a local array of all the files then iterate through in a for loop
+        for (int i = 0 ; i < folder.list().length ; i++)
+        {
+            File file = folder.listFiles()[i];
+            if (!file.isDirectory())
+            {
+                getLogger().log(Level.INFO, ChatColor.AQUA +"Loading new tutorial file: "+file.getName());
+                interpretNewTutorial(file);
+            }
+        }
+
+        //-----------------------------------------------
+        //--------- Initialises the Gui Manager ---------
+        //-----------------------------------------------
+        tutGuiManager = new GuiManager();
+
+        //---------------------------------------
+        //------------ Adds Commands ------------
+        //---------------------------------------
+        getCommand("blockspy").setTabCompleter(new PlayersPlayingTutorialsCompleter(this));
+        getCommand("blockspy").setExecutor(new Blockspy(this));
+
+        //---------------------------------------
+        //------------ Enable Services ----------
+        //---------------------------------------
+        ServicesManager servicesManager = this.getServer().getServicesManager();
+        // Register backup promotion service.
+        servicesManager.register(PromotionService.class, new TutorialsPromotionService(this), this, ServicePriority.Lowest);
+        RegisteredServiceProvider<PromotionService> registeredPromotionService = servicesManager.getRegistration(PromotionService.class);
+        if (registeredPromotionService != null) {
+            promotionService = registeredPromotionService.getProvider();
+            getLogger().info(String.format("Loaded promotion service: %s", promotionService.getDescription()));
+        } else {
+            getLogger().severe("*** Promotion service was not loaded. ***");
+            getLogger().severe("*** This plugin will be disabled. ***");
+            this.setEnabled(false);
+            return;
+        }
+
+        // Loads the menu icon, event checker schedule, among other things
+        loadReloadableModules();
 
         //---------------------------------------
         //---------------Listeners---------------
         //---------------------------------------
 
-        //Handles welcome message and gamemode
+        //Handles user tracking and teleportation to spawn
         new JoinLeaveEvent(this);
 
         //Handles menus
-        new PlayerInteract(this);
         new GuiListener(tutGuiManager).register(this);
 
         //Handles tpll, ll and /tutorials
@@ -722,7 +776,7 @@ public class TeachingTutorials extends JavaPlugin
     /**
      * Adds a given tutorial to the DB
      * @param tutorial A tutorial, with all of the relevant information loaded
-     * @return Whether it was successully added to the tutorials table of the database
+     * @return Whether it was successfully added to the tutorials table of the database
      */
     public boolean addNewTutorialToDB(Tutorial tutorial)
     {
@@ -906,7 +960,7 @@ public class TeachingTutorials extends JavaPlugin
     {
         return dbConnection;
     }
-    
+
     /**
      * @return The promotion service that is enabled.
      */
@@ -959,6 +1013,8 @@ public class TeachingTutorials extends JavaPlugin
                 //Executes the update and returns how many rows were changed
                 SQL.executeUpdate(statements[i]);
             }
+
+            migrateTextTablesToUtf8mb4();
         }
         catch (IOException e)
         {
@@ -993,6 +1049,41 @@ public class TeachingTutorials extends JavaPlugin
         return true;
     }
 
+    private void migrateTextTablesToUtf8mb4() throws SQLException
+    {
+        String[] tables = {
+                "Tutorials", "CategoryPoints", "Events", "Stages", "Steps",
+                "Locations", "LocationSteps", "Tasks", "LocationTasks", "Scores",
+                "TutorialRecommendations"
+        };
+
+        Connection connection = dbConnection.getConnection();
+        for (String table : tables)
+        {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT TABLE_COLLATION FROM information_schema.TABLES " +
+                            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?"))
+            {
+                statement.setString(1, table);
+                try (ResultSet resultSet = statement.executeQuery())
+                {
+                    if (resultSet.next())
+                    {
+                        String collation = resultSet.getString(1);
+                        if (collation != null && !collation.startsWith("utf8mb4_"))
+                        {
+                            try (Statement alterStatement = connection.createStatement())
+                            {
+                                alterStatement.executeUpdate("ALTER TABLE `" + table +
+                                        "` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Reads in all of the text from a buffered reader into one string
      * @param br The buffered reader to read the data in from
@@ -1023,12 +1114,34 @@ public class TeachingTutorials extends JavaPlugin
         }
         return sb.toString();
     }
-}
 
-/**
- * A type of tutorial object
- */
-enum TutorialObject
-{
-    Stage, Step, Group, Task
+    @Override @Deprecated(since = "1.14.8")
+    public @NotNull FileConfiguration getConfig() throws IllegalCallerException {
+        throw new IllegalCallerException("You should use the custom config mechanism");
+    }
+
+    /**
+     * Append any config field name changes here
+     * @return A list of FieldMigration objects
+     */
+    private static List<FieldMigration> mainConfigFieldMigrations() {
+        ArrayList<FieldMigration> list = new ArrayList<>(0);
+        //list.add(new FieldMigration(new ConfigVersion(1,14,10), "Test_Field", "Test_Field_2"));
+        return list;
+    }
+
+    /**
+     * Checks if the named plugin is enabled, and logs such if not.
+     * @param pluginName The name of the plugin to check enablement
+     * @return True if the named plugin is enabled, else false
+     */
+    private boolean isPluginEnabled(String pluginName)
+    {
+        if (!Bukkit.getPluginManager().isPluginEnabled(pluginName))
+        {
+            getLogger().severe("*** "+pluginName +" is not installed or not enabled. ***");
+            return false;
+        }
+        return true;
+    }
 }

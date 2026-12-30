@@ -191,7 +191,7 @@ public class StagePlaythrough
                 public void run() {
                     Display.Title(player, " ", ChatColor.AQUA +"Stage " +stage.getOrder() +" - " +stage.getName(), 10, 60, 12);
                 }
-            }, this.plugin.getConfig().getLong("Stage_Title_Delay_On_Start"));
+            }, this.plugin.getMainConfig().get("Stage_Title_Delay_On_Start", Long.class));
         }
         else
             Display.Title(player, " ", ChatColor.AQUA +"Stage " +stage.getOrder() +" - " +stage.getName(), 10, 60, 12);

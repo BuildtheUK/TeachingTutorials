@@ -2,7 +2,7 @@ package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.TextComponent;
 import org.bukkit.Material;
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;

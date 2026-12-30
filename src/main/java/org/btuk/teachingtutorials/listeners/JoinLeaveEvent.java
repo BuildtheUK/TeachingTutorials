@@ -47,8 +47,8 @@ public class JoinLeaveEvent implements Listener
         plugin.players.add(user);
 
         //Teleports the player to the lobby
-        if (plugin.getConfig().getBoolean("TeleportToSpawnOnJoin", true))
-            User.teleportPlayerToLobby(event.getPlayer(), plugin, plugin.getConfig().getLong("PlayerJoinTPDelay"));
+        if (plugin.getMainConfig().get("TeleportToSpawnOnJoin", Boolean.class, true))
+            User.teleportPlayerToLobby(event.getPlayer(), plugin, plugin.getMainConfig().get("PlayerJoinTPDelay", Long.class));
     }
 
     /**
@@ -87,7 +87,7 @@ public class JoinLeaveEvent implements Listener
         }
 
         //Teleports the player to the lobby
-        if (plugin.getConfig().getBoolean("TeleportToSpawnOnJoin", true))
+        if (plugin.getMainConfig().get("TeleportToSpawnOnJoin", Boolean.class, true))
             User.teleportPlayerToLobby(event.getPlayer(), plugin, 0);
     }
 }

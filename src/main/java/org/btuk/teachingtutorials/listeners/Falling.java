@@ -72,7 +72,7 @@ public class Falling implements Listener
             //If it's not the correct player then do nothing. Must be the correct player because
             // the safeLocation depends on the player
         }
-        else if (event.getTo().getY() < plugin.getConfig().getInt("Min_Y"))
+        else if (event.getTo().getY() < plugin.getMainConfig().get("Min_Y", Integer.class))
         {
             teleportToSafeLocation();
         }

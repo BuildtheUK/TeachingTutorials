@@ -1,6 +1,6 @@
 package org.btuk.teachingtutorials.guis.adminscreators;
 
-import net.bteuk.minecraft.gui.GuiAction;
+import org.btuk.minecraft.gui.GuiAction;
 import org.btuk.teachingtutorials.utils.Display;
 import org.btuk.teachingtutorials.utils.GeometricUtils;
 import org.btuk.teachingtutorials.utils.User;
@@ -10,10 +10,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import net.bteuk.minecraft.gui.Gui;
+import org.btuk.minecraft.gui.Gui;
 import org.btuk.teachingtutorials.guis.LessonContinueConfirmer;
 import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
-import net.bteuk.minecraft.texteditorbooks.*;
+import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LessonObject;
 import org.btuk.teachingtutorials.tutorialobjects.Location;
 import org.btuk.teachingtutorials.tutorialplaythrough.Lesson;

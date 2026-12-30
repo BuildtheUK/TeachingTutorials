@@ -1,6 +1,6 @@
 package org.btuk.teachingtutorials.guis;
 
-import net.bteuk.minecraft.gui.*;
+import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

@@ -104,3 +104,6 @@ Stage_Title_Delay_On_Start: 30
 
 # The message displayed to users who attempt to blockspy without the appropriate permissions
 SpyPermissionsErrorMessage: "You do not hold a high enough rank to spy on other tutorial lessons"
+
+# Version - Do not touch!
+version: 1.14.8
