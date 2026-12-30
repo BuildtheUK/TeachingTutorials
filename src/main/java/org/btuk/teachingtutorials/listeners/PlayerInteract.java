@@ -17,6 +17,9 @@ import org.btuk.teachingtutorials.utils.User;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * An interaction listener used to detect clicks of the menu item in the hot-bar
  */
@@ -25,16 +28,16 @@ public class PlayerInteract implements Listener
     /** A reference to the instance of the TeachingTutorials plugin */
     private final TeachingTutorials plugin;
 
-    private final ItemStack menu;
+    private final List<ItemStack> openerItems;
 
     /**
      * Constructs the object and registers the event listeners
      * @param plugin A reference to the instance of the TeachingTutorials plugin
      */
-    public PlayerInteract(TeachingTutorials plugin, ItemStack menu)
+    public PlayerInteract(TeachingTutorials plugin, ItemStack[] openerItems)
     {
         this.plugin = plugin;
-        this.menu = menu;
+        this.openerItems = Arrays.asList(openerItems);
         Bukkit.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
@@ -62,8 +65,7 @@ public class PlayerInteract implements Listener
         //Checks the item in their hand
         if (event.getItem() != null)
         {
-            //Checks whether the item is equal to the menu item
-            if (event.getItem().equals(menu))
+            if (openerItems.contains(event.getItem()))
             {
                 //Cancel the event
                 event.setCancelled(true);
@@ -108,7 +110,7 @@ public class PlayerInteract implements Listener
         }
 
         //Checks whether the item is equal to the menu item
-        if (event.getCurrentItem().equals(menu))
+        if (openerItems.contains(event.getCurrentItem()))
         {
             //Cancel the event
             event.setCancelled(true);
@@ -136,32 +138,30 @@ public class PlayerInteract implements Listener
      */
     @EventHandler
     public void swapHands(PlayerSwapHandItemsEvent e) {
-        if (e.getOffHandItem() == null) {
-            return;
-        }
 
-        if (e.getOffHandItem().equals(menu)) {
+
+        if (openerItems.contains(e.getOffHandItem())) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dropItem(PlayerDropItemEvent e) {
-        if (e.getItemDrop().getItemStack().equals(menu)) {
+        if (openerItems.contains(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dragItem(InventoryMoveItemEvent e) {
-        if (e.getItem().equals(menu)) {
+        if (openerItems.contains(e.getItem())) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
     public void dragItem(InventoryDragEvent e) {
-        if (e.getOldCursor().equals(menu)) {
+        if (openerItems.contains(e.getOldCursor())) {
             e.setCancelled(true);
         }
 
@@ -169,7 +169,7 @@ public class PlayerInteract implements Listener
             return;
         }
 
-        if (e.getCursor().equals(menu)) {
+        if (openerItems.contains(e.getCursor())) {
             e.setCancelled(true);
         }
     }

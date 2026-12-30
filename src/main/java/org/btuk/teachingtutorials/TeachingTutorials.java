@@ -55,8 +55,11 @@ public class TeachingTutorials extends ReloadablePlugin
     /** A connection to the database */
     private DBConnection dbConnection;
 
-    /** An item stack for the menu opener icon */
-    private static ItemStack menu;
+    /** An item stack for the learning menu opener icon */
+    private static ItemStack learningMenuOpener;
+
+    /** An item stack for the learning menu opener icon */
+    private static ItemStack lessonNavigatorOpener;
 
     /** The gui manager */
     @Getter
@@ -88,12 +91,12 @@ public class TeachingTutorials extends ReloadablePlugin
     /** Service to promote players after completing the compulsory tutorial */
     private PromotionService promotionService;
 
-    private int learningMenuInventoryTaskID;
+    private int menuOpenerTaskID;
+    private PlayerInteract invItemInteractListener;
     private int eventCheckTaskID;
     private int virtualBlocksRefresherTaskID;
     private int calculationEventsScheduleTaskID;
     private int worldResetterScheduleTaskID;
-    private PlayerInteract invItemInteractListener;
 
     protected TeachingTutorials() {
         super(mainConfigFieldMigrations());
@@ -139,16 +142,23 @@ public class TeachingTutorials extends ReloadablePlugin
     private void unloadReloadableModules()
     {
         // Unload learning menu opener icon
-        PlayerUtils.protectedItems.remove(menu);
+        PlayerUtils.protectedItems.remove(learningMenuOpener);
+        PlayerUtils.protectedItems.remove(lessonNavigatorOpener);
+
+        getServer().getScheduler().cancelTask(menuOpenerTaskID);
+
         if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
         {
             for (Player player : Bukkit.getOnlinePlayers())
-                Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
-
-            invItemInteractListener.unregister();
-            getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
+                Utils.silentRemoveItemFromPlayerSlot(player, iLearningMenuSlot, learningMenuOpener);
         }
-        menu = null;
+
+        for (Player player : Bukkit.getOnlinePlayers())
+            Utils.silentRemoveItemFromPlayerSlot(player, iLearningMenuSlot, lessonNavigatorOpener);
+
+        invItemInteractListener.unregister();
+        learningMenuOpener = null;
+        lessonNavigatorOpener = null;
 
         // Unload event checker
         getServer().getScheduler().cancelTask(eventCheckTaskID);
@@ -168,59 +178,78 @@ public class TeachingTutorials extends ReloadablePlugin
      */
     private void loadReloadableModules()
     {
-        //------------------------------------------------
-        //-------------- Create menu opener --------------
-        //------------------------------------------------
+        //-------------------------------------------------
+        //-------------- Create menu openers --------------
+        //-------------------------------------------------
 
-        //Initiates the menu item as an emerald with "Learning Menu" name
-        menu = new ItemStack(Material.EMERALD);
-        ItemMeta meta = menu.getItemMeta();
-        meta.displayName(Component.text("Learning Menu", NamedTextColor.GREEN)
+        // Initiates the menu opener for the learning menu
+        learningMenuOpener = Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                Component.text("Learning Menu", NamedTextColor.GREEN)
                 .decoration(TextDecoration.ITALIC, false)
-                .decoration(TextDecoration.BOLD, true));
-        menu.setItemMeta(meta);
+                .decoration(TextDecoration.BOLD, true)
+        );
+        PlayerUtils.protectedItems.add(learningMenuOpener);
 
-        PlayerUtils.protectedItems.add(menu);
+        // Initialises the menu opener for the lesson navigator
+        lessonNavigatorOpener = Utils.createItem(Material.WRITABLE_BOOK, 1,
+                Component.text("Lesson Navigator", NamedTextColor.GREEN)
+                        .decoration(TextDecoration.ITALIC, false)
+                        .decoration(TextDecoration.BOLD, true)
+        );
+        PlayerUtils.protectedItems.add(lessonNavigatorOpener);
 
-        //Gets the slot index where the menu should be placed
+
+        // Gets the slot index where the menu opener should be placed
         iLearningMenuSlot = this.getMainConfig().get("Learning_Menu_Slot", Integer.class);
 
-        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
-        {
-            //Repeating schedule - updates the learning menu slot to make sure all player always have the learning menu icon
-            learningMenuInventoryTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
-                public void run()
+        // Might change this to be a config
+        boolean bLearningMenuSlotEnabled = iLearningMenuSlot > 0 && iLearningMenuSlot < 10;
+
+        // Default for the lesson navigator when the slot is not specified
+        if (!bLearningMenuSlotEnabled)
+            iLearningMenuSlot = 9;
+
+        // Repeating schedule - updates the menu opener
+        menuOpenerTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
+            public void run()
+            {
+                // Get list of users in tutorial playthrough
+                List<User> usersInPlaythrough = TeachingTutorials.this.activePlaythroughs.stream().map(TutorialPlaythrough::getCreatorOrStudent).toList();
+                List<User> usersNotInPlaythrough = TeachingTutorials.this.players.stream().filter(player -> !usersInPlaythrough.contains(player)).toList();
+
+                // For all these players, show the lesson navigator opener
+                for (User userInPlaythrough : usersInPlaythrough)
                 {
-                    //Stores the item in the slot where the learning menu ought to be
-                    ItemStack currentItemInSlot;
+                    provideMenuOpener(userInPlaythrough.player, lessonNavigatorOpener);
+                }
 
-                    //Goes through all players
-                    for (Player p : Bukkit.getOnlinePlayers())
+                // For all the other users, remove the lesson navigator
+                for (User userNotInPlaythrough : usersNotInPlaythrough)
+                {
+                    Utils.silentRemoveItemFromPlayerSlot(userNotInPlaythrough.player, iLearningMenuSlot, lessonNavigatorOpener);
+                }
+
+                // Need to handle removing - it will overwrite I think?
+                // At the end of a lesson we should remove?
+                // Or have a cleanup mechanism here?
+
+                // For the other players, show the learning menu
+                if (bLearningMenuSlotEnabled)
+                {
+                    for (User onlinePlayer : TeachingTutorials.this.players)
                     {
-                        //Gets the item in the slot where the learning menu ought to be
-                        currentItemInSlot = p.getInventory().getItem(iLearningMenuSlot - 1);
-
-                        //Updates the slot if necessary
-                        if (currentItemInSlot == null)
-                        {
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
-                        else if (!currentItemInSlot.equals(menu))
-                        {
-                            //Attempts to move the current item to a free slot if there is one available
-                            int iEmptySlot = PlayerUtils.getAvailableHotbarSlot(p);
-                            if (iEmptySlot != -1)
-                                p.getInventory().setItem(iEmptySlot, currentItemInSlot);
-
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
+                        if (!usersInPlaythrough.contains(onlinePlayer) && !onlinePlayer.player.hasPermission("TeachingTutorials.HideHotbarIcon"))
+                            provideMenuOpener(onlinePlayer.player, learningMenuOpener);
+                        else
+                            Utils.silentRemoveItemFromPlayerSlot(onlinePlayer.player, iLearningMenuSlot, learningMenuOpener);
                     }
                 }
-            }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
+            }
+        }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
 
-            // Load menu listener
-            invItemInteractListener = new PlayerInteract(this, menu);
-        }
+
+        // Load menu listener
+        invItemInteractListener = new PlayerInteract(this, new ItemStack[]{learningMenuOpener, lessonNavigatorOpener});
 
         //---------------------------------------
         //----------Sets up event check----------
@@ -1143,5 +1172,26 @@ public class TeachingTutorials extends ReloadablePlugin
             return false;
         }
         return true;
+    }
+
+    private void provideMenuOpener(Player p, ItemStack item)
+    {
+        //Gets the item in the slot where the menu opener ought to be
+        ItemStack currentItemInSlot = p.getInventory().getItem(iLearningMenuSlot - 1);
+
+        //Updates the slot if necessary
+        if (currentItemInSlot == null)
+        {
+            p.getInventory().setItem(iLearningMenuSlot - 1, item);
+        }
+        else if (!(currentItemInSlot.equals(lessonNavigatorOpener) || currentItemInSlot.equals(learningMenuOpener)))
+        {
+            //Attempts to move the current item to a free slot if there is one available
+            int iEmptySlot = PlayerUtils.getAvailableHotbarSlot(p);
+            if (iEmptySlot != -1)
+                p.getInventory().setItem(iEmptySlot, currentItemInSlot);
+
+            p.getInventory().setItem(iLearningMenuSlot - 1, item);
+        }
     }
 }
