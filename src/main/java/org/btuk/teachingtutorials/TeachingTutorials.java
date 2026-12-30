@@ -140,11 +140,15 @@ public class TeachingTutorials extends ReloadablePlugin
     {
         // Unload learning menu opener icon
         PlayerUtils.protectedItems.remove(menu);
-        for (Player player : Bukkit.getOnlinePlayers())
-            Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
+        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
+        {
+            for (Player player : Bukkit.getOnlinePlayers())
+                Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
+
+            invItemInteractListener.unregister();
+            getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
+        }
         menu = null;
-        invItemInteractListener.unregister();
-        getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
 
         // Unload event checker
         getServer().getScheduler().cancelTask(eventCheckTaskID);
@@ -213,10 +217,10 @@ public class TeachingTutorials extends ReloadablePlugin
                     }
                 }
             }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
-        }
 
-        // Load menu listener
-        invItemInteractListener = new PlayerInteract(this, menu);
+            // Load menu listener
+            invItemInteractListener = new PlayerInteract(this, menu);
+        }
 
         //---------------------------------------
         //----------Sets up event check----------
