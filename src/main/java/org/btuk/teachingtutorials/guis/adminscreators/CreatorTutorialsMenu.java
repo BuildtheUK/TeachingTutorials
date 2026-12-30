@@ -11,6 +11,8 @@ import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.User;
 import org.btuk.teachingtutorials.utils.Utils;
 
+import java.util.Arrays;
+
 /**
  * A menu listing the tutorials that the given creator has made and allows them to manage them
  */
@@ -25,8 +27,8 @@ public class CreatorTutorialsMenu extends Gui
     /** A reference to the user for which this menu is for */
     private final User user;
 
-    /** Stores a list of all tutorials by the relevant player */
-    private Tutorial[] tutorials;
+    private final Tutorial[] tutorials;
+    private boolean ownOnly;
 
     /**
      *
@@ -45,30 +47,57 @@ public class CreatorTutorialsMenu extends Gui
         addItems();
     }
 
+    private Tutorial[] visibleTutorials()
+    {
+        if (!ownOnly)
+            return tutorials;
+
+        return Arrays.stream(tutorials)
+                .filter(tutorial -> user.player.getUniqueId().equals(tutorial.getUUIDOfAuthor()))
+                .toArray(Tutorial[]::new);
+    }
+
     /**
      * Populates the menu with icons and actions
      */
     private void addItems()
     {
+        Tutorial[] visible = visibleTutorials();
+
         //Indicates that the creator has no tutorials
-        if (tutorials.length == 0)
+        if (visible.length == 0)
             setItem(5-1, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("You have no tutorials")));
 
         //Adds the tutorial icons
-        int iNumTutorials = tutorials.length;
+        int iNumTutorials = visible.length;
         if (iNumTutorials > 45)
             iNumTutorials = 45;
         for (int i = 0 ; i < iNumTutorials ; i++)
         {
             int finalI = i;
             setItem(i, Utils.createItem(Material.WRITTEN_BOOK, 1,
-                            TutorialGUIUtils.optionTitle(tutorials[i].getTutorialName()),
+                            TutorialGUIUtils.optionTitle(visible[i].getTutorialName()),
                             TutorialGUIUtils.optionLore("Click to manage Tutorial")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent e) {
-                            user.mainGui = new TutorialManageMenu(plugin, user, tutorials[finalI], CreatorTutorialsMenu.this);
+                            user.mainGui = new TutorialManageMenu(plugin, user, visible[finalI], CreatorTutorialsMenu.this);
                             user.mainGui.open(user.player);
+                        }
+                    });
+        }
+
+        //Admins see all tutorials by default. Filter before applying the 45-item display limit.
+        if (user.player.hasPermission("TeachingTutorials.Admin"))
+        {
+            setItem((calculateNumRows(tutorials.length) * 9) - 2,
+                    Utils.createItem(Material.BOOKSHELF, 1,
+                            TutorialGUIUtils.optionTitle(ownOnly ? "Show all tutorials" : "Show only my tutorials")),
+                    new GuiAction() {
+                        @Override
+                        public void click(InventoryClickEvent e) {
+                            ownOnly = !ownOnly;
+                            refresh();
                         }
                     });
         }
@@ -104,14 +133,15 @@ public class CreatorTutorialsMenu extends Gui
      */
     public void refreshTutorialIcons()
     {
+        Tutorial[] visible = visibleTutorials();
         //Adds the tutorial icons
-        int iNumTutorials = tutorials.length;
+        int iNumTutorials = visible.length;
         if (iNumTutorials > 45)
             iNumTutorials = 45;
         for (int i = 0 ; i < iNumTutorials ; i++)
         {
             setItem(i, Utils.createItem(Material.WRITTEN_BOOK, 1,
-                            TutorialGUIUtils.optionTitle(tutorials[i].getTutorialName()),
+                            TutorialGUIUtils.optionTitle(visible[i].getTutorialName()),
                             TutorialGUIUtils.optionLore("Click to manage Tutorial")));
         }
     }
