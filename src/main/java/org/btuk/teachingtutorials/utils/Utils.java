@@ -107,19 +107,5 @@ public class Utils {
 
         return item;
 
-
-    /**
-     * Removes a given item from a given slot of a given player, if it exists, and provides no warning if not existing
-     * @param player Player to remove the item from
-     * @param slot Slot to remove the item from (1-9)
-     * @param itemStack The item to remove
-     */
-    public static void silentRemoveItemFromPlayerSlot(Player player, int slot, ItemStack itemStack) {
-        ItemStack item = player.getInventory().getItem(slot-1);
-
-        if (item != null && item.equals(itemStack)) {
-            player.getInventory().setItem(slot-1, null);
-            Bukkit.getLogger().info("Removed item from player " + player.getName());
-        }
     }
 }
