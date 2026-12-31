@@ -10,12 +10,17 @@ import org.btuk.minecraft.commands.ReloadCommand;
 import org.btuk.minecraft.config.FieldMigration;
 import org.btuk.minecraft.gui.GuiListener;
 import org.btuk.minecraft.gui.GuiManager;
+import org.btuk.minecraft.hotbarfunctionitem.HotbarItem;
+import org.btuk.minecraft.hotbarfunctionitem.PlayerItemInteractionAction;
 import org.btuk.minecraft.misc.ComponentUtils;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.btuk.minecraft.misc.PlayerUtils;
 import org.btuk.minecraft.plugin.ReloadablePlugin;
-import org.btuk.teachingtutorials.listeners.PlayerInteract;
 import org.btuk.teachingtutorials.tutorialobjects.*;
 import org.btuk.teachingtutorials.tutorialplaythrough.TutorialPlaythrough;
+import org.btuk.teachingtutorials.userinterface.LearningMenuLessonNavigatorAction;
+import org.btuk.teachingtutorials.userinterface.LearningMenuOpener;
+import org.btuk.teachingtutorials.userinterface.LessonNavigatorOpener;
 import org.btuk.teachingtutorials.utils.*;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -23,16 +28,14 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
 import org.btuk.teachingtutorials.commands.Blockspy;
 import org.btuk.teachingtutorials.commands.PlayersPlayingTutorialsCompleter;
-import org.btuk.teachingtutorials.guis.Event;
-import org.btuk.teachingtutorials.guis.MainMenu;
+import org.btuk.teachingtutorials.userinterface.guis.Event;
+import org.btuk.teachingtutorials.userinterface.guis.MainMenu;
 import org.btuk.teachingtutorials.services.TutorialsPromotionService;
 import org.btuk.teachingtutorials.tutorialplaythrough.FundamentalTaskType;
 import org.btuk.teachingtutorials.listeners.JoinLeaveEvent;
@@ -55,8 +58,11 @@ public class TeachingTutorials extends ReloadablePlugin
     /** A connection to the database */
     private DBConnection dbConnection;
 
-    /** An item stack for the menu opener icon */
-    private static ItemStack menu;
+    /** An item stack for the learning menu opener icon */
+    private static ItemStack learningMenuOpenerItem;
+
+    /** An item stack for the learning menu opener icon */
+    private static ItemStack lessonNavigatorOpenerItem;
 
     /** The gui manager */
     @Getter
@@ -88,12 +94,12 @@ public class TeachingTutorials extends ReloadablePlugin
     /** Service to promote players after completing the compulsory tutorial */
     private PromotionService promotionService;
 
-    private int learningMenuInventoryTaskID;
+    private HotbarItem learningMenuOpener;
+    private HotbarItem lessonNavigatorOpener;
     private int eventCheckTaskID;
     private int virtualBlocksRefresherTaskID;
     private int calculationEventsScheduleTaskID;
     private int worldResetterScheduleTaskID;
-    private PlayerInteract invItemInteractListener;
 
     protected TeachingTutorials() {
         super(mainConfigFieldMigrations());
@@ -139,16 +145,15 @@ public class TeachingTutorials extends ReloadablePlugin
     private void unloadReloadableModules()
     {
         // Unload learning menu opener icon
-        PlayerUtils.protectedItems.remove(menu);
-        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
-        {
-            for (Player player : Bukkit.getOnlinePlayers())
-                Utils.removeItemFromPlayerSlot(player, iLearningMenuSlot, menu);
+        PlayerUtils.protectedItems.remove(learningMenuOpenerItem);
+        PlayerUtils.protectedItems.remove(lessonNavigatorOpenerItem);
 
-            invItemInteractListener.unregister();
-            getServer().getScheduler().cancelTask(learningMenuInventoryTaskID);
-        }
-        menu = null;
+        lessonNavigatorOpener.stop(getServer().getScheduler());
+        if (learningMenuOpener != null)
+            learningMenuOpener.stop(getServer().getScheduler());
+
+        learningMenuOpenerItem = null;
+        lessonNavigatorOpenerItem = null;
 
         // Unload event checker
         getServer().getScheduler().cancelTask(eventCheckTaskID);
@@ -168,59 +173,58 @@ public class TeachingTutorials extends ReloadablePlugin
      */
     private void loadReloadableModules()
     {
-        //------------------------------------------------
-        //-------------- Create menu opener --------------
-        //------------------------------------------------
+        //-------------------------------------------------
+        //-------------- Create menu openers --------------
+        //-------------------------------------------------
 
-        //Initiates the menu item as an emerald with "Learning Menu" name
-        menu = new ItemStack(Material.EMERALD);
-        ItemMeta meta = menu.getItemMeta();
-        meta.displayName(Component.text("Learning Menu", NamedTextColor.GREEN)
+        // Initiates the menu opener for the learning menu
+        learningMenuOpenerItem = ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                Component.text("Learning Menu", NamedTextColor.GREEN)
                 .decoration(TextDecoration.ITALIC, false)
-                .decoration(TextDecoration.BOLD, true));
-        menu.setItemMeta(meta);
+                .decoration(TextDecoration.BOLD, true)
+        );
+        PlayerUtils.protectedItems.add(learningMenuOpenerItem);
 
-        PlayerUtils.protectedItems.add(menu);
+        // Initialises the menu opener for the lesson navigator
+        lessonNavigatorOpenerItem = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
+                Component.text("Lesson Navigator", NamedTextColor.GREEN)
+                        .decoration(TextDecoration.ITALIC, false)
+                        .decoration(TextDecoration.BOLD, true)
+        );
+        PlayerUtils.protectedItems.add(lessonNavigatorOpenerItem);
 
-        //Gets the slot index where the menu should be placed
+        // Gets the slot index where the menu opener should be placed
         iLearningMenuSlot = this.getMainConfig().get("Learning_Menu_Slot", Integer.class);
 
-        if (iLearningMenuSlot > 0 && iLearningMenuSlot < 10)
+        // Might change this to be a config
+        boolean bLearningMenuSlotEnabled = iLearningMenuSlot > 0 && iLearningMenuSlot < 10;
+
+        // Default for the lesson navigator when the slot is not specified
+        if (!bLearningMenuSlotEnabled)
+            iLearningMenuSlot = 9;
+
+        int iMenuOpenerRefreshPeriod = this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class);
+
+        // Action
+        PlayerItemInteractionAction action = new LearningMenuLessonNavigatorAction(this);
+
+        // Learning menu opener
+        if (bLearningMenuSlotEnabled)
         {
-            //Repeating schedule - updates the learning menu slot to make sure all player always have the learning menu icon
-            learningMenuInventoryTaskID = this.getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable(){
-                public void run()
-                {
-                    //Stores the item in the slot where the learning menu ought to be
-                    ItemStack currentItemInSlot;
-
-                    //Goes through all players
-                    for (Player p : Bukkit.getOnlinePlayers())
-                    {
-                        //Gets the item in the slot where the learning menu ought to be
-                        currentItemInSlot = p.getInventory().getItem(iLearningMenuSlot - 1);
-
-                        //Updates the slot if necessary
-                        if (currentItemInSlot == null)
-                        {
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
-                        else if (!currentItemInSlot.equals(menu))
-                        {
-                            //Attempts to move the current item to a free slot if there is one available
-                            int iEmptySlot = PlayerUtils.getAvailableHotbarSlot(p);
-                            if (iEmptySlot != -1)
-                                p.getInventory().setItem(iEmptySlot, currentItemInSlot);
-
-                            p.getInventory().setItem(iLearningMenuSlot - 1, menu);
-                        }
-                    }
-                }
-            }, 0L, this.getMainConfig().get("Menu_Icon_Refresh_Period", Integer.class));
-
-            // Load menu listener
-            invItemInteractListener = new PlayerInteract(this, menu);
+            learningMenuOpener = new LearningMenuOpener(
+                    iLearningMenuSlot, learningMenuOpenerItem, new ItemStack[]{lessonNavigatorOpenerItem},
+                    iMenuOpenerRefreshPeriod, action, this.activePlaythroughs
+            );
+            learningMenuOpener.restart(this);
         }
+
+        // Lesson navigator opener
+        lessonNavigatorOpener = new LessonNavigatorOpener(
+                iLearningMenuSlot, lessonNavigatorOpenerItem, new ItemStack[]{learningMenuOpenerItem},
+                iMenuOpenerRefreshPeriod, action, this.activePlaythroughs
+        );
+        lessonNavigatorOpener.restart(this);
+
 
         //---------------------------------------
         //----------Sets up event check----------

@@ -1,8 +1,8 @@
 package org.btuk.teachingtutorials.newtutorial;
 
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.adminscreators.CreatorTutorialsMenu;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.adminscreators.CreatorTutorialsMenu;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.Display;
 import org.btuk.teachingtutorials.utils.User;

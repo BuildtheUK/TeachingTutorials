@@ -1,13 +1,14 @@
 package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.Group;
 import org.btuk.teachingtutorials.tutorialobjects.Step;
@@ -93,7 +94,7 @@ public class StepMenu extends Gui
         this.iPages = (step.groups.size()/36)+1;
         this.iPage = 1;
 
-        information = Utils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
+        information = ItemUtils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
         BookMeta bookMeta = (BookMeta) information.getItemMeta();
         bookMeta.addPages(Component.text("" +
                         "A group is a series of linked tasks which much be performed in order." +
@@ -111,7 +112,7 @@ public class StepMenu extends Gui
     private void addItems()
     {
         //Delete stage
-        setItem(2, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Step"),
+        setItem(2, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Step"),
                         TutorialGUIUtils.optionLore("Delete step and all child objects")),
                 new GuiAction() {
                     @Override
@@ -142,7 +143,7 @@ public class StepMenu extends Gui
 
 
         //Set name
-        setItem(13, Utils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Step Name")),
+        setItem(13, ItemUtils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Step Name")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -152,7 +153,7 @@ public class StepMenu extends Gui
                 });
 
         //Back to steps
-        setItem(6, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Steps"), TutorialGUIUtils.optionLore("Back to the list of steps")),
+        setItem(6, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Steps"), TutorialGUIUtils.optionLore("Back to the list of steps")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -165,7 +166,7 @@ public class StepMenu extends Gui
                 });
 
         //Group information
-        setItem(4, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
+        setItem(4, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
                         TutorialGUIUtils.optionLore("Information about groups")),
                 new GuiAction() {
                     @Override
@@ -224,7 +225,7 @@ public class StepMenu extends Gui
             else
                 material = Material.BOOK;
 
-            ItemStack group = Utils.createItem(material, 1,
+            ItemStack group = ItemUtils.createItem(material, 1,
                     TutorialGUIUtils.optionTitle("Group"), TutorialGUIUtils.optionLore(step.groups.get(finalI).tasks.size() +" tasks"));
 
             super.setItem(i-iStart+18, group, new GuiAction() {
@@ -244,7 +245,7 @@ public class StepMenu extends Gui
             int iLocationOfAdd = iOrder-iStart+18;
 
             super.setItem(iLocationOfAdd,
-                    Utils.createItem(Material.WRITABLE_BOOK, 1,
+                    ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                             TutorialGUIUtils.optionTitle("Add Group"),
                             TutorialGUIUtils.optionLore("Click to add another group")),
                     new GuiAction() {

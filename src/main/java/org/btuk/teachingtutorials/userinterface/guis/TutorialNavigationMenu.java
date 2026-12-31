@@ -1,7 +1,8 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -75,7 +76,7 @@ public class TutorialNavigationMenu extends Gui
                     });
 
         //Spawn
-        super.setItem(20, Utils.createItem(Material.HORSE_SPAWN_EGG, 1, TutorialGUIUtils.optionTitle("TP to start of step")),
+        super.setItem(20, ItemUtils.createItem(Material.HORSE_SPAWN_EGG, 1, TutorialGUIUtils.optionTitle("TP to start of step")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -84,7 +85,7 @@ public class TutorialNavigationMenu extends Gui
                 });
 
         //Exit
-        super.setItem(22, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Pause and Save"), TutorialGUIUtils.optionLore("Back to lobby")),
+        super.setItem(22, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Pause and Save"), TutorialGUIUtils.optionLore("Back to lobby")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -96,7 +97,7 @@ public class TutorialNavigationMenu extends Gui
         //Video
         if (tutorialPlaythrough.currentStepHasVideoLink())
         {
-            super.setItem(24, Utils.createItem(Material.PAINTING, 1, TutorialGUIUtils.optionTitle("Video Link")),
+            super.setItem(24, ItemUtils.createItem(Material.PAINTING, 1, TutorialGUIUtils.optionTitle("Video Link")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {
@@ -108,7 +109,7 @@ public class TutorialNavigationMenu extends Gui
         //Editor mode switcher
         if (tutorialPlaythrough.getCreatorOrStudent().player.getUniqueId().equals(tutorialPlaythrough.getTutorial().getUUIDOfAuthor()) && tutorialPlaythrough.getCurrentPlaythroughMode().equals(PlaythroughMode.PlayingLesson))
         {
-            super.setItem(4, Utils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Switch to edit mode"), TutorialGUIUtils.optionLore("Restart step in edit mode")),
+            super.setItem(4, ItemUtils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Switch to edit mode"), TutorialGUIUtils.optionLore("Restart step in edit mode")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {
@@ -119,7 +120,7 @@ public class TutorialNavigationMenu extends Gui
         }
         else if (tutorialPlaythrough.getCurrentPlaythroughMode().equals(PlaythroughMode.CreatingLocation))
         {
-            super.setItem(4, Utils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Open step editor menu")),
+            super.setItem(4, ItemUtils.createItem(Material.WRITABLE_BOOK, 1, TutorialGUIUtils.optionTitle("Open step editor menu")),
                     new GuiAction() {
                         @Override
                         public void click(InventoryClickEvent event) {

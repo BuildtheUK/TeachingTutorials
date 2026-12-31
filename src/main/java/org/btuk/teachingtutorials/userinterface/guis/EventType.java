@@ -1,4 +1,4 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 /**
  * An enumeration representing the types of events that can be sent to the tutorial system from an external source

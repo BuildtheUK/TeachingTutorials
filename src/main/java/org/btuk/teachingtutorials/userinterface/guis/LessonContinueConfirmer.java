@@ -1,6 +1,7 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.gui.*;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -52,11 +53,11 @@ public class LessonContinueConfirmer extends Gui
     private void addItems()
     {
         //Info
-        super.setItem(4, Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+        super.setItem(4, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                 TutorialGUIUtils.optionLore(szMessage)));
 
         //Restart lesson
-        super.setItem(12 - 1, Utils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Restart the lesson")), new GuiAction() {
+        super.setItem(12 - 1, ItemUtils.createItem(Material.BOOK, 1, TutorialGUIUtils.optionTitle("Restart the lesson")), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
                 Lesson lessonPlaythrough = new Lesson(user, plugin, lessonToContinue);
@@ -65,7 +66,7 @@ public class LessonContinueConfirmer extends Gui
         });
 
         //Resume compulsory
-        ItemStack resumeCompulsory = Utils.createItem(Material.WRITABLE_BOOK, 1,
+        ItemStack resumeCompulsory = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Resume the lesson"));
 
         super.setItem(16 - 1, resumeCompulsory, new GuiAction() {
@@ -77,7 +78,7 @@ public class LessonContinueConfirmer extends Gui
         });
         
         //Back button
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1,
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                 TutorialGUIUtils.optionTitle("Back"));
         super.setItem(26, back, new GuiAction() {
             @Override

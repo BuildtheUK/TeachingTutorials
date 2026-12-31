@@ -10,7 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.locationcreatemenus.ChatLocationTaskEditorMenu;
+import org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus.ChatLocationTaskEditorMenu;
 import org.btuk.teachingtutorials.tutorialobjects.Task;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.utils.Display;

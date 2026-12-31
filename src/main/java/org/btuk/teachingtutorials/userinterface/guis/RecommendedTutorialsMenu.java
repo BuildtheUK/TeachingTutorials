@@ -1,6 +1,7 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.gui.*;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
@@ -51,7 +52,7 @@ public class RecommendedTutorialsMenu extends Gui
         this.iPage = 1;
 
         //Back button
-        setItem(53, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Main Menu")), new GuiAction() {
+        setItem(53, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Main Menu")), new GuiAction() {
             @Override
             public void click(InventoryClickEvent event) {
                 user.mainGui = parentGui;
@@ -63,7 +64,7 @@ public class RecommendedTutorialsMenu extends Gui
         //Indicates that there are no tutorial recommendations
         if (tutorialRecommendations.length == 0)
         {
-            ItemStack noTutorials = Utils.createItem(Material.BARRIER, 1,
+            ItemStack noTutorials = ItemUtils.createItem(Material.BARRIER, 1,
                     TutorialGUIUtils.optionTitle("You have no tutorial recommendations!"));
             setItem(5-1, noTutorials);
         }
@@ -86,7 +87,7 @@ public class RecommendedTutorialsMenu extends Gui
             else
                 location = null;
 
-            ItemStack lesson = Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+            ItemStack lesson = ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                     TutorialGUIUtils.optionTitle(tutorial.getTutorialName()),
                     TutorialGUIUtils.optionLore("Recommended by " +tutorialRecommendations[i].getRecommenderName()));
 

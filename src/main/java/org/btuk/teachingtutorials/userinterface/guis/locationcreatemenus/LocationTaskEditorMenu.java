@@ -1,14 +1,15 @@
-package org.btuk.teachingtutorials.guis.locationcreatemenus;
+package org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.tutorialplaythrough.PlaythroughTask;
@@ -155,7 +156,7 @@ public class LocationTaskEditorMenu extends Gui
     {
         //Adds the link back to the step editor menu
         super.setItem((4 * 9) - 1 + 1,
-                Utils.createItem(Material.SPRUCE_DOOR, 1,
+                ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                 TutorialGUIUtils.optionTitle("To step editor menu")),
                 new GuiAction() {
                     @Override
@@ -204,7 +205,7 @@ public class LocationTaskEditorMenu extends Gui
             if (bEnabledDifficulties[i])
             {
                 super.setItem((4 * 9) - 1 + 3 + i,
-                        Utils.createItem(Material.WRITABLE_BOOK, 1,
+                        ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                                 TutorialGUIUtils.optionTitle("Define "+Category.values()[i] +" difficulty"), TutorialGUIUtils.optionLore(locationTask.getDifficulty(Category.values()[finalI]) +"")),
                         new GuiAction() {
                             @Override
@@ -217,7 +218,7 @@ public class LocationTaskEditorMenu extends Gui
             else
             {
                 super.setItem((4 * 9) - 1 + 3 + i,
-                        Utils.createItem(Material.BARRIER, 1,
+                        ItemUtils.createItem(Material.BARRIER, 1,
                                 Display.colouredText("Define "+Category.values()[i] +" difficulty", NamedTextColor.GRAY)));
             }
         }
@@ -226,7 +227,7 @@ public class LocationTaskEditorMenu extends Gui
         if (bEnableConfirmAndContinueButton)
         {
             super.setItem((4 * 9) - 1 + 9,
-                    Utils.createItem(Material.LIME_STAINED_GLASS_PANE, 1,
+                    ItemUtils.createItem(Material.LIME_STAINED_GLASS_PANE, 1,
                             TutorialGUIUtils.optionTitle("Confirm Details"), TutorialGUIUtils.optionLore("Continue to next task")),
                     new GuiAction() {
                         @Override

@@ -1,7 +1,8 @@
-package org.btuk.teachingtutorials.guis.adminscreators;
+package org.btuk.teachingtutorials.userinterface.guis.adminscreators;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -9,7 +10,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.User;
 import org.btuk.teachingtutorials.utils.Utils;
@@ -88,13 +89,13 @@ public class CompulsoryTutorialMenu extends Gui
         //Adds an indicator icon if there are no tutorials to select as compulsory
         if (iTutorials == 0)
         {
-            ItemStack noTutorials = Utils.createItem(Material.BARRIER, 1,
+            ItemStack noTutorials = ItemUtils.createItem(Material.BARRIER, 1,
                     TutorialGUIUtils.optionTitle("There are no in-use tutorials on the system"));
             inventory.setItem(5-1, noTutorials); //Sets the item in the middle
         }
 
         //Adds a back button
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1,
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1,
                 TutorialGUIUtils.backButton("Back to creator menu"));
         inventory.setItem((iRows * 9)-1, back);
 
@@ -105,13 +106,13 @@ public class CompulsoryTutorialMenu extends Gui
             ItemStack tutorial;
             if (tutorials[i].isCompulsory())
             {
-                tutorial = Utils.createItem(compulsoryBlock, 1,
+                tutorial = ItemUtils.createItem(compulsoryBlock, 1,
                         TutorialGUIUtils.optionTitle(tutorials[i].getTutorialName()).decoration(TextDecoration.BOLD, true),
                         TutorialGUIUtils.optionLore(Bukkit.getOfflinePlayer(tutorials[i].getUUIDOfAuthor()).getName()));
             }
             else
             {
-                tutorial = Utils.createItem(nonCompulsoryBlock, 1,
+                tutorial = ItemUtils.createItem(nonCompulsoryBlock, 1,
                         TutorialGUIUtils.optionTitle(tutorials[i].getTutorialName()),
                         TutorialGUIUtils.optionLore(Bukkit.getOfflinePlayer(tutorials[i].getUUIDOfAuthor()).getName()));
             }

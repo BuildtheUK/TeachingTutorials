@@ -5,7 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.locationcreatemenus.LocationTaskEditorMenu;
+import org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus.LocationTaskEditorMenu;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.tutorialobjects.Task;
 import org.btuk.teachingtutorials.utils.Category;

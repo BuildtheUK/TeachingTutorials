@@ -1,4 +1,4 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;

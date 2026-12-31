@@ -1,13 +1,14 @@
 package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.Stage;
 import org.btuk.teachingtutorials.tutorialobjects.Step;
@@ -56,7 +57,7 @@ public class StageMenu extends Gui
         this.iPages = (stage.steps.size()/36)+1;
         this.iPage = 1;
 
-        information = Utils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
+        information = ItemUtils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
         BookMeta bookMeta = (BookMeta) information.getItemMeta();
         bookMeta.addPages(Component.text("" +
                         "Steps are lower level divisions of tutorials. All of the steps within a stage must be done in the correct order.\n" +
@@ -109,7 +110,7 @@ public class StageMenu extends Gui
     private void addItems()
     {
         //Delete stage
-        setItem(2, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Stage"),
+        setItem(2, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Delete Stage"),
                         TutorialGUIUtils.optionLore("Delete stage and all child objects")),
                 new GuiAction() {
                     @Override
@@ -143,7 +144,7 @@ public class StageMenu extends Gui
 
 
         //Set name
-        setItem(13, Utils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Stage Name")),
+        setItem(13, ItemUtils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Stage Name")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -153,7 +154,7 @@ public class StageMenu extends Gui
                 });
 
         //Back to stages
-        setItem(6, Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Stages"), TutorialGUIUtils.optionLore("Back to the list of stages")),
+        setItem(6, ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.optionTitle("Back to Stages"), TutorialGUIUtils.optionLore("Back to the list of stages")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -166,7 +167,7 @@ public class StageMenu extends Gui
                 });
 
         //Step information
-        setItem(4, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
+        setItem(4, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
                         TutorialGUIUtils.optionLore("Information about steps")),
                 new GuiAction() {
                     @Override
@@ -225,7 +226,7 @@ public class StageMenu extends Gui
             else
                 material = Material.BOOK;
 
-            ItemStack step = Utils.createItem(material, 1,
+            ItemStack step = ItemUtils.createItem(material, 1,
                     TutorialGUIUtils.optionTitle(stage.steps.get(i).getName()),
                     TutorialGUIUtils.optionLore(stage.steps.get(i).getStepInStage()+""));
 
@@ -247,7 +248,7 @@ public class StageMenu extends Gui
             int iLocationOfAdd = iOrder-iStart+18;
 
             super.setItem(iLocationOfAdd,
-                    Utils.createItem(Material.WRITABLE_BOOK, 1,
+                    ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                             TutorialGUIUtils.optionTitle("Add Step"),
                             TutorialGUIUtils.optionLore("Click to add another step")),
                     new GuiAction() {

@@ -1,13 +1,14 @@
-package org.btuk.teachingtutorials.guis;
+package org.btuk.teachingtutorials.userinterface.guis;
 
 import org.btuk.minecraft.config.PluginConfig;
 import org.btuk.minecraft.gui.*;
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.adminscreators.CreatorMenu;
+import org.btuk.teachingtutorials.userinterface.guis.adminscreators.CreatorMenu;
 import org.btuk.teachingtutorials.tutorialobjects.LessonObject;
 import org.btuk.teachingtutorials.tutorialobjects.Location;
 import org.btuk.teachingtutorials.tutorialobjects.TutorialRecommendation;
@@ -121,7 +122,7 @@ public class MainMenu extends Gui
         if (user.player.hasPermission("TeachingTutorials.Admin") || user.player.hasPermission("TeachingTutorials.Creator"))
         {
             //Admin and creator menu
-            super.setItem(19 - 1, Utils.createItem(Material.LECTERN, 1,
+            super.setItem(19 - 1, ItemUtils.createItem(Material.LECTERN, 1,
                     TutorialGUIUtils.optionTitle("Creator Menu")), new GuiAction() {
                 @Override
                 public void click(InventoryClickEvent event) {
@@ -138,7 +139,7 @@ public class MainMenu extends Gui
      */
     private void compulsoryNeverStarted()
     {
-        ItemStack beginCompulsory = Utils.createItem(Material.BOOK, 1,
+        ItemStack beginCompulsory = ItemUtils.createItem(Material.BOOK, 1,
                 TutorialGUIUtils.optionTitle("Begin the Starter Tutorial"),
                 TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
@@ -158,7 +159,7 @@ public class MainMenu extends Gui
     private void compulsoryNotFinished(LessonObject compulsoryLesson)
     {
         //Restart compulsory
-        ItemStack restartCompulsory = Utils.createItem(Material.BOOK, 1,
+        ItemStack restartCompulsory = ItemUtils.createItem(Material.BOOK, 1,
                 TutorialGUIUtils.optionTitle("Restart the Starter Tutorial"),
                 TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
@@ -171,7 +172,7 @@ public class MainMenu extends Gui
 
 
         //Resume compulsory
-        ItemStack resumeCompulsory = Utils.createItem(Material.WRITABLE_BOOK, 1,
+        ItemStack resumeCompulsory = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Resume the Starter Tutorial"),
                 TutorialGUIUtils.optionLore("Gain the " +mainConfig.get("Compulsory_Tutorial.RankNew", String.class) +" rank"));
 
@@ -191,7 +192,7 @@ public class MainMenu extends Gui
         if (compulsoryTutorial != null)
         {
             //Compulsory tutorial
-            ItemStack compulsory = Utils.createItem(Material.JUNGLE_DOOR, 1,
+            ItemStack compulsory = ItemUtils.createItem(Material.JUNGLE_DOOR, 1,
                     TutorialGUIUtils.optionTitle("Redo the Starter Tutorial"),
                     TutorialGUIUtils.optionLore("Refresh your essential knowledge"));
 
@@ -204,7 +205,7 @@ public class MainMenu extends Gui
         }
 
         //---------- Library Option ----------
-        ItemStack tutorialLibrary = Utils.createItem(Material.BOOKSHELF, 1,
+        ItemStack tutorialLibrary = ItemUtils.createItem(Material.BOOKSHELF, 1,
                 TutorialGUIUtils.optionTitle("Tutorial Library"),
                 TutorialGUIUtils.optionLore("Browse all of our available tutorials"));
 
@@ -220,7 +221,7 @@ public class MainMenu extends Gui
 
 
         //Current lessons
-        ItemStack currentLessons = Utils.createItem(Material.WRITABLE_BOOK, 1,
+        ItemStack currentLessons = ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                 TutorialGUIUtils.optionTitle("Current Lessons"),
                 TutorialGUIUtils.optionLore("View your unfinished lessons"));
         super.setItem(13, currentLessons, new GuiAction() {
@@ -233,7 +234,7 @@ public class MainMenu extends Gui
 
 
         //Tutorial recommendations
-        super.setItem(15, Utils.createItem(Material.CHEST, 1, TutorialGUIUtils.optionTitle("Recommended Tutorials")),
+        super.setItem(15, ItemUtils.createItem(Material.CHEST, 1, TutorialGUIUtils.optionTitle("Recommended Tutorials")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -245,7 +246,7 @@ public class MainMenu extends Gui
 
         //Continue learning/next tutorial
         if (nextTutorial != null) {
-            ItemStack continueLearning = Utils.createItem(Material.END_CRYSTAL, 1,
+            ItemStack continueLearning = ItemUtils.createItem(Material.END_CRYSTAL, 1,
                     TutorialGUIUtils.optionTitle("Start a new Tutorial:"),
                     TutorialGUIUtils.optionLore(nextTutorial.getTutorialName()));
 

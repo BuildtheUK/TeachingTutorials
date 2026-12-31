@@ -5,7 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.TutorialNavigationMenu;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialNavigationMenu;
 import org.btuk.teachingtutorials.listeners.Falling;
 import org.btuk.teachingtutorials.listeners.PlaythroughCommandListeners;
 import org.btuk.teachingtutorials.tutorialobjects.Location;

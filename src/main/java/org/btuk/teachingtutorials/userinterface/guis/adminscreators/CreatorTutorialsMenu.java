@@ -1,12 +1,13 @@
-package org.btuk.teachingtutorials.guis.adminscreators;
+package org.btuk.teachingtutorials.userinterface.guis.adminscreators;
 
 import net.kyori.adventure.text.Component;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.btuk.teachingtutorials.TeachingTutorials;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
 import org.btuk.teachingtutorials.utils.User;
 import org.btuk.teachingtutorials.utils.Utils;
@@ -66,7 +67,7 @@ public class CreatorTutorialsMenu extends Gui
 
         //Indicates that the creator has no tutorials
         if (visible.length == 0)
-            setItem(5-1, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("You have no tutorials")));
+            setItem(5-1, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("You have no tutorials")));
 
         //Adds the tutorial icons
         int iNumTutorials = visible.length;
@@ -75,7 +76,7 @@ public class CreatorTutorialsMenu extends Gui
         for (int i = 0 ; i < iNumTutorials ; i++)
         {
             int finalI = i;
-            setItem(i, Utils.createItem(Material.WRITTEN_BOOK, 1,
+            setItem(i, ItemUtils.createItem(Material.WRITTEN_BOOK, 1,
                             TutorialGUIUtils.optionTitle(visible[i].getTutorialName()),
                             TutorialGUIUtils.optionLore("Click to manage Tutorial")),
                     new GuiAction() {
@@ -91,7 +92,7 @@ public class CreatorTutorialsMenu extends Gui
         if (user.player.hasPermission("TeachingTutorials.Admin"))
         {
             setItem((calculateNumRows(tutorials.length) * 9) - 2,
-                    Utils.createItem(Material.BOOKSHELF, 1,
+                    ItemUtils.createItem(Material.BOOKSHELF, 1,
                             TutorialGUIUtils.optionTitle(ownOnly ? "Show all tutorials" : "Show only my tutorials")),
                     new GuiAction() {
                         @Override
@@ -103,7 +104,7 @@ public class CreatorTutorialsMenu extends Gui
         }
 
         //Adds back button
-        ItemStack back = Utils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to creator menu"));
+        ItemStack back = ItemUtils.createItem(Material.SPRUCE_DOOR, 1, TutorialGUIUtils.backButton("Back to creator menu"));
         setItem((calculateNumRows(tutorials.length) * 9) - 1, back, new GuiAction() {
             @Override
             public void click(InventoryClickEvent e) {
@@ -140,7 +141,7 @@ public class CreatorTutorialsMenu extends Gui
             iNumTutorials = 45;
         for (int i = 0 ; i < iNumTutorials ; i++)
         {
-            setItem(i, Utils.createItem(Material.WRITTEN_BOOK, 1,
+            setItem(i, ItemUtils.createItem(Material.WRITTEN_BOOK, 1,
                             TutorialGUIUtils.optionTitle(visible[i].getTutorialName()),
                             TutorialGUIUtils.optionLore("Click to manage Tutorial")));
         }

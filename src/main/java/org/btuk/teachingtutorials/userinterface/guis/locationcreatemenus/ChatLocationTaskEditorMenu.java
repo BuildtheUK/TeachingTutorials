@@ -1,14 +1,15 @@
-package org.btuk.teachingtutorials.guis.locationcreatemenus;
+package org.btuk.teachingtutorials.userinterface.guis.locationcreatemenus;
 
 import org.btuk.minecraft.gui.GuiAction;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.teachingtutorials.TeachingTutorials;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.LocationTask;
 import org.btuk.teachingtutorials.tutorialplaythrough.PlaythroughTask;
@@ -244,7 +245,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
 
         //Option to switch between modes
         super.setItem((0 * 9) - 1 + 5,
-                Utils.createItem(Material.LEVER, 1,
+                ItemUtils.createItem(Material.LEVER, 1,
                         TutorialGUIUtils.optionTitle("You are in "+mode +" mode"),
                         TutorialGUIUtils.optionLore("Click to switch to "+modeNotIn + " mode")),
                 new GuiAction() {
@@ -289,7 +290,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
         if (iCurrentPage != iPages)
         {
             super.setItem(6,
-                    Utils.createItem(Material.BOOK, 1,
+                    ItemUtils.createItem(Material.BOOK, 1,
                             TutorialGUIUtils.optionTitle("Page forwards")),
                     new GuiAction() {
                         @Override
@@ -304,7 +305,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
         if (iCurrentPage != 1)
         {
             super.setItem(2,
-                    Utils.createItem(Material.BOOK, 1,
+                    ItemUtils.createItem(Material.BOOK, 1,
                             TutorialGUIUtils.optionTitle("Page back")),
                     new GuiAction() {
                         @Override
@@ -339,7 +340,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
             //First item we want at slot 9 (which is row 2 column 1). i-iStart will be 0 for first item.
             int finalI = i;
             super.setItem(9 + i-iStart,
-                    Utils.createItem(Material.BOOK, 1,
+                    ItemUtils.createItem(Material.BOOK, 1,
                             TutorialGUIUtils.optionTitle(szText),
                             TutorialGUIUtils.optionLore("Click to edit")),
                     new GuiAction() {
@@ -361,7 +362,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
 
                 //First item we want at slot 18 (which is row 3 column 1). i-iStart will be 0 for first item.
                 super.setItem(18 + i-iStart,
-                        Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                        ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                                 TutorialGUIUtils.optionTitle(szScore),
                                 TutorialGUIUtils.optionLore("Click to edit")),
                         new GuiAction() {
@@ -377,7 +378,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
                 // ---- Delete ----
                 //First item we want at slot 27 (which is row 3 column 1). i-iStart will be 0 for first item.
                 super.setItem(27 + i-iStart,
-                        Utils.createItem(Material.BARRIER, 1,
+                        ItemUtils.createItem(Material.BARRIER, 1,
                                 TutorialGUIUtils.optionTitle("Delete Option"),
                                 TutorialGUIUtils.optionLore("Click to delete option")),
                         new GuiAction() {
@@ -395,7 +396,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
             int iLocationOfAdd = iNumOptions%9 + 9;
 
             super.setItem(iLocationOfAdd,
-                    Utils.createItem(Material.WRITABLE_BOOK, 1,
+                    ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                             TutorialGUIUtils.optionTitle("New Option"),
                             TutorialGUIUtils.optionLore("Click to add")),
                     new GuiAction() {
@@ -425,7 +426,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
         String szMax = ((TextComponent) ((BookMeta) numericalMax.getBook().getItemMeta()).pages().get(0)).content();
 
         super.setItem(20,
-                Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                         TutorialGUIUtils.optionTitle("Minimum"),
                         TutorialGUIUtils.optionLore(szMin)),
                 new GuiAction() {
@@ -439,7 +440,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
                 });
 
         super.setItem(22,
-                Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                         TutorialGUIUtils.optionTitle("Target"),
                         TutorialGUIUtils.optionLore(szTarget)),
                 new GuiAction() {
@@ -453,7 +454,7 @@ public class ChatLocationTaskEditorMenu extends LocationTaskEditorMenu
                 });
 
         super.setItem(24,
-                Utils.createItem(Material.KNOWLEDGE_BOOK, 1,
+                ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1,
                         TutorialGUIUtils.optionTitle("Maximum"),
                         TutorialGUIUtils.optionLore(szMax)),
                 new GuiAction() {

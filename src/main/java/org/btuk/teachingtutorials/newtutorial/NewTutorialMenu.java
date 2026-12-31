@@ -2,13 +2,14 @@ package org.btuk.teachingtutorials.newtutorial;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import org.btuk.minecraft.misc.ItemUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.btuk.minecraft.gui.*;
-import org.btuk.teachingtutorials.guis.TutorialGUIUtils;
+import org.btuk.teachingtutorials.userinterface.guis.TutorialGUIUtils;
 import org.btuk.minecraft.texteditorbooks.*;
 import org.btuk.teachingtutorials.tutorialobjects.Stage;
 import org.btuk.teachingtutorials.tutorialobjects.Tutorial;
@@ -142,7 +143,7 @@ public class NewTutorialMenu extends Gui
         this.iPages = (tutorial.stages.size()/36)+1;
         this.iPage = 1;
 
-        information = Utils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
+        information = ItemUtils.createItem(Material.WRITTEN_BOOK, 1, TutorialGUIUtils.optionTitle("Information"));
         BookMeta bookMeta = (BookMeta) information.getItemMeta();
         bookMeta.addPages(Component.text("" +
                 "-Stages are high level divisions of tutorials.\n" +
@@ -160,7 +161,7 @@ public class NewTutorialMenu extends Gui
     private void addItems()
     {
         //Cancel
-        setItem(0, Utils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Cancel Creation")),
+        setItem(0, ItemUtils.createItem(Material.BARRIER, 1, TutorialGUIUtils.optionTitle("Cancel Creation")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -177,7 +178,7 @@ public class NewTutorialMenu extends Gui
         for (int i = 0 ; i < 5 ; i++)
         {
             int finalI = i;
-            setItem(i+2, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Relevance in "+Category.values()[i]),
+            setItem(i+2, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Relevance in "+Category.values()[i]),
                             TutorialGUIUtils.optionLore(((TextComponent) ((BookMeta) relevanceBooks[finalI].getBook().getItemMeta()).pages().getFirst()).content())),
                     new GuiAction() {
                         @Override
@@ -189,7 +190,7 @@ public class NewTutorialMenu extends Gui
         }
 
         //Attempt save
-        setItem(8, Utils.createItem(Material.EMERALD, 1, TutorialGUIUtils.optionTitle("Attempt Add"),
+        setItem(8, ItemUtils.createItem(Material.EMERALD, 1, TutorialGUIUtils.optionTitle("Attempt Add"),
                         TutorialGUIUtils.optionLore("Attempts to add the tutorial")),
                 new GuiAction() {
                     @Override
@@ -199,7 +200,7 @@ public class NewTutorialMenu extends Gui
                 });
 
         //Change name
-        setItem(12, Utils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Tutorial Name")),
+        setItem(12, ItemUtils.createItem(Material.NAME_TAG, 1, TutorialGUIUtils.optionTitle("Set Tutorial Name")),
                 new GuiAction() {
                     @Override
                     public void click(InventoryClickEvent event) {
@@ -209,7 +210,7 @@ public class NewTutorialMenu extends Gui
                 });
 
         //Stage information
-        setItem(14, Utils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
+        setItem(14, ItemUtils.createItem(Material.KNOWLEDGE_BOOK, 1, TutorialGUIUtils.optionTitle("Information"),
                         TutorialGUIUtils.optionLore("Information about stages")),
                 new GuiAction() {
                     @Override
@@ -267,7 +268,7 @@ public class NewTutorialMenu extends Gui
             else
                 material = Material.BOOK;
 
-            ItemStack stageIcon = Utils.createItem(material, 1,
+            ItemStack stageIcon = ItemUtils.createItem(material, 1,
                     TutorialGUIUtils.optionTitle(tutorial.stages.get(i).getName()),
                     TutorialGUIUtils.optionLore(tutorial.stages.get(i).getOrder()+""));
 
@@ -288,7 +289,7 @@ public class NewTutorialMenu extends Gui
             int iLocationOfAdd = iOrder-iStart+18;
 
             super.setItem(iLocationOfAdd,
-                    Utils.createItem(Material.WRITABLE_BOOK, 1,
+                    ItemUtils.createItem(Material.WRITABLE_BOOK, 1,
                             TutorialGUIUtils.optionTitle("Add Stage"),
                             TutorialGUIUtils.optionLore("Click to add another stage")),
                     new GuiAction() {
