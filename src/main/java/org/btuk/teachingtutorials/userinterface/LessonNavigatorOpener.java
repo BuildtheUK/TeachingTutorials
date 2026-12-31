@@ -8,8 +8,12 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 
+/**
+ * The opener icon for the lesson navigator, shown only if the player is in a lesson or location creation
+ */
 public class LessonNavigatorOpener extends HotbarItem {
 
+    /** A reference to the list of active tutorial playthroughs */
     private ArrayList<TutorialPlaythrough> activePlaythroughs;
 
     public LessonNavigatorOpener(int slot, ItemStack item, ItemStack[] deletables, int period,

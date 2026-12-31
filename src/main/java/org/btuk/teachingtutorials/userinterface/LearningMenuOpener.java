@@ -8,8 +8,17 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 
+/**
+ * The opener icon for the learning menu, shown if the following 2 conditions are true:
+ * <p>1. The player is not in a lesson or location creation;</p>
+ * <p>2. The player does not have the permission TeachingTutorials.HideHotbarIcon.</p>
+ * <p>Note: The Learning Menu Opener should not be created if the Learning_Menu_Slot value in config.yml is not between
+ * 1-9, but that is not rechecked within this class.
+ * </p>
+ */
 public class LearningMenuOpener extends HotbarItem {
 
+    /** A reference to the list of active tutorial playthroughs */
     private ArrayList<TutorialPlaythrough> activePlaythroughs;
 
     public LearningMenuOpener(int slot, ItemStack item, ItemStack[] deletables, int period,
