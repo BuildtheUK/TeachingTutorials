@@ -1,13 +1,14 @@
 package org.btuk.teachingtutorials.services;
 
 import net.bteuk.teachingtutorials.services.PromotionService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.luckperms.api.context.ImmutableContextSet;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.track.Track;
 import org.btuk.minecraft.config.PluginConfig;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.btuk.teachingtutorials.TeachingTutorials;
@@ -200,14 +201,14 @@ public class TutorialsPromotionService implements PromotionService {
                 szRankNew.charAt(0) == 'O' || szRankNew.charAt(0) == 'o' ||
                 szRankNew.charAt(0) == 'U' || szRankNew.charAt(0) == 'u')
         {
-            szMessage = ChatColor.AQUA + player.getName() +" is now an " +szRankNew +" !";
+            szMessage = player.getName() +" is now an " +szRankNew +" !";
         }
         else
         {
-            szMessage = ChatColor.AQUA + player.getName() +" is now a " +szRankNew +" !";
+            szMessage = player.getName() +" is now a " +szRankNew +" !";
         }
 
         //Broadcast promotion
-        Bukkit.broadcast(szMessage, "");
+        Bukkit.getServer().broadcast(Component.text(szMessage, NamedTextColor.AQUA));
     }
 }
