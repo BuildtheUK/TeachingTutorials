@@ -4,6 +4,7 @@ import net.bteuk.teachingtutorials.services.PromotionService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.luckperms.api.context.ImmutableContextSet;
+import net.luckperms.api.model.group.Group;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.track.Track;
@@ -193,19 +194,29 @@ public class TutorialsPromotionService implements PromotionService {
      */
     private void broadcastPromotion(Player player, String szRankNew)
     {
+        //Gets the display name of the rank if available
+        String szDisplayname = szRankNew;
+        Group group = Luckperms.getGroup(szRankNew);
+        if (group != null) {
+            szDisplayname = group.getDisplayName();
+            if (szDisplayname == null) {
+                szDisplayname = szRankNew;
+            }
+        }
+
         //Formats the promotion broadcast message
         String szMessage;
-        if (szRankNew.charAt(0) == 'A' || szRankNew.charAt(0) == 'a' ||
-                szRankNew.charAt(0) == 'E' || szRankNew.charAt(0) == 'e' ||
-                szRankNew.charAt(0) == 'I' || szRankNew.charAt(0) == 'i' ||
-                szRankNew.charAt(0) == 'O' || szRankNew.charAt(0) == 'o' ||
-                szRankNew.charAt(0) == 'U' || szRankNew.charAt(0) == 'u')
+        if (szDisplayname.charAt(0) == 'A' || szDisplayname.charAt(0) == 'a' ||
+                szDisplayname.charAt(0) == 'E' || szDisplayname.charAt(0) == 'e' ||
+                szDisplayname.charAt(0) == 'I' || szDisplayname.charAt(0) == 'i' ||
+                szDisplayname.charAt(0) == 'O' || szDisplayname.charAt(0) == 'o' ||
+                szDisplayname.charAt(0) == 'U' || szDisplayname.charAt(0) == 'u')
         {
-            szMessage = player.getName() +" is now an " +szRankNew +" !";
+            szMessage = player.getName() +" is now an " +szDisplayname +" !";
         }
         else
         {
-            szMessage = player.getName() +" is now a " +szRankNew +" !";
+            szMessage = player.getName() +" is now a " +szDisplayname +" !";
         }
 
         //Broadcast promotion
