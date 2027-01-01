@@ -101,13 +101,13 @@ public class Tpll extends PlaythroughTask implements Listener
     @Override
     public void register()
     {
-        PlaythroughMode currentMode = this.parentGroupPlaythrough.getParentStep().getParentStage().getTutorialPlaythrough().getCurrentPlaythroughMode();
+        TutorialPlaythrough playthrough = this.parentGroupPlaythrough.getParentStep().getParentStage().getTutorialPlaythrough();
 
-        //Output the required tpll coordinates to assist debugging and display the maker on the world if approriate
-        switch (currentMode)
+        //Output the required tpll coordinates to assist debugging and display the marker if appropriate
+        switch (playthrough.getCurrentPlaythroughMode())
         {
             case PlayingLesson:
-                if (this.parentGroupPlaythrough.getParentStep().getParentStage().getTutorialPlaythrough() instanceof Lesson lesson)
+                if (playthrough instanceof Lesson lesson)
                     plugin.getLogger().log(Level.INFO, "Lesson: " +lesson.getLessonID()
                             +". Tpll Task: " +this.getLocationTask().iTaskID
                             +". Target tpll = ("+dTargetCoords[0]+","+dTargetCoords[1]+")"
@@ -116,17 +116,27 @@ public class Tpll extends PlaythroughTask implements Listener
                 //Displays the marker on the world
                 World world = this.parentGroupPlaythrough.getParentStep().getParentStage().getLocation().getWorld();
                 final Location markerLocation = GeometricUtils.convertToBukkitLocation(world, dTargetCoords[0], dTargetCoords[1]).add(0, 1, 0);
+                final Particle.DustOptions dust = new Particle.DustOptions(Color.GREEN, 2);
                 iMarkerTaskID = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, new Runnable() {
                     @Override
                     public void run()
                     {
-                        if (bActive)
-                            player.spawnParticle(Particle.DUST, markerLocation, 10, new Particle.DustOptions(Color.GREEN, 2));
+                        if (!bActive)
+                            return;
+
+                        player.spawnParticle(Particle.DUST, markerLocation, 10, dust);
+
+                        //Read the current spies each time so joining, switching and unspying take effect on the next pulse
+                        for (Player spy : playthrough.getSpies())
+                        {
+                            if (spy.isOnline() && spy.getWorld() == world && spy.hasPermission("teachingtutorials.canspy"))
+                                spy.spawnParticle(Particle.DUST, markerLocation, 10, dust);
+                        }
                     }
                 }, 0L, 15L);
                 break;
             case EditingLocation:
-                if (this.parentGroupPlaythrough.getParentStep().getParentStage().getTutorialPlaythrough() instanceof Lesson lesson)
+                if (playthrough instanceof Lesson lesson)
                     plugin.getLogger().log(Level.INFO, "Lesson: " +lesson.getLessonID()
                             +". Tpll Task: " +this.getLocationTask().iTaskID
                             +". Original Target tpll = ("+dTargetCoords[0]+","+dTargetCoords[1]+")"
