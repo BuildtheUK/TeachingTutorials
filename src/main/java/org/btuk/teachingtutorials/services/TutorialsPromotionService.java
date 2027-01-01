@@ -184,7 +184,12 @@ public class TutorialsPromotionService implements PromotionService {
             //Broadcasts the promotion to the whole server
             broadcastPromotion(player, szTargetRank);
         }
-        Luckperms.saveUser(lpUser);
+        Luckperms.saveUser(lpUser).whenComplete((ignored, error) -> {
+            if (error != null) {
+                plugin.getLogger().log(Level.SEVERE,
+                        "Failed to save or propagate the LuckPerms update for " + player.getName(), error);
+            }
+        });
     }
 
     /**

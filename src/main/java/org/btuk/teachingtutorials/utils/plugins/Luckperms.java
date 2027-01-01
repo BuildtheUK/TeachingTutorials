@@ -1,7 +1,6 @@
 package org.btuk.teachingtutorials.utils.plugins;
 
 import net.luckperms.api.LuckPerms;
-import net.luckperms.api.context.ContextSet;
 import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.track.Track;
@@ -9,6 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Handles Luckperm operations
@@ -56,13 +56,22 @@ public class Luckperms
             return null;
     }
 
-    public static void saveUser(User user)
+    /**
+     * Saves a user and propagates the change to other LuckPerms instances.
+     */
+    public static CompletableFuture<Void> saveUser(User user)
     {
         RegisteredServiceProvider<LuckPerms> provider = Bukkit.getServicesManager().getRegistration(LuckPerms.class);
-        if (provider !=null)
-        {
-            LuckPerms api = provider.getProvider();
-            api.getUserManager().saveUser(user);
+        if (provider == null) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("LuckPerms service is not registered"));
         }
+
+        LuckPerms api = provider.getProvider();
+        return api.getUserManager().saveUser(user).thenRun(() ->
+                api.getMessagingService().ifPresentOrElse(
+                        messagingService -> messagingService.pushUserUpdate(user),
+                        () -> Bukkit.getLogger().warning(
+                                "LuckPerms messaging service is unavailable; user update was not propagated")));
     }
 }
